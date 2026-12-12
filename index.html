@@ -52,8 +52,12 @@ button.secondary{background:#edf3f3;color:#21474a}
 .audit-table{width:100%;border-collapse:collapse;font-size:12px}.audit-table th,.audit-table td{padding:8px;border-bottom:1px solid #edf1f2;text-align:left}.audit-table th{background:#f5f8f8}
 .pill-ok{background:#e7f5ed;color:#17664f}.pill-warn{background:#fff2d6;color:#785b24}
 @media(max-width:600px){.filterbar{grid-template-columns:1fr}.navbar{padding:8px 11px}}
+
+/* v0.6: responsive map asset */
+.mapbox{overflow:hidden;max-width:100%;}
+.mapbox img{display:block;width:100%;height:auto;max-width:100%;object-fit:contain;}
 </style></head><body>
-<header><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase">UINIB LAND INTELLIGENCE • PROTOTIPE 0.5</div><h1>UINIB Integrated Land Management System</h1><p>Seluruh kampus dan tanah hibah UIN Imam Bonjol Padang • Institutional Land Intelligence</p></header>
+<header><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase">UINIB LAND INTELLIGENCE • PROTOTIPE 0.6</div><h1>UINIB Integrated Land Management System</h1><p>Seluruh kampus dan tanah hibah UIN Imam Bonjol Padang • Institutional Land Intelligence</p></header>
 
 <nav class="navbar" aria-label="Navigasi portal">
 <a href="#institutional">Ikhtisar</a><a href="#map-section">Peta referensi</a><a href="#registry">Register aset</a><a href="#audit-section">Riwayat aktivitas</a><a href="#governance">Tata kelola</a>
@@ -69,4 +73,120 @@ button.secondary{background:#edf3f3;color:#21474a}
 </section>
 <div class="layout" id="map-section"><section class="panel"><h2>Peta lahan — referensi visual</h2><p>Gambar peta dengan arsiran kelabu sebagai penanda lahan UIN. Gunakan kontrol di bawah untuk memperbesar.</p>
 <div class="actions"><button onclick="zoom(1.2)">Perbesar +</button><button onclick="zoom(1/1.2)">Perkecil −</button><button onclick="resetZoom()">Reset tampilan</button></div>
-<div class="mapbox"><img id="mapimg" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAYABD0DASIAAhEBAxEB/8QAHgAAAQQDAQEBAAAAAAAAAAAAAAQFBgcCAwgBCQr/xABnEAABAwMDAwIEAwUDBgcKAB8BAgMEAAURBhIhBxMxIkEIFDJRI2FxFTNCgZEJUqEWJEOxwdEXGFNictPwNFRWgpKTlNLh8RklJlV0laOks7TDRGNzg4SiNWSyOEVGZXV2hcInKDb/xAAcAQACAwEBAQEAAAAAAAAAAAAAAwECBAUGBwj/xABFEQACAgEEAAUABgcGBQQCAQUAAQIRAwQSITEFEyJBUQYUMmFxkSNSgaGx0fAVFkJTYsEHM1SS4RdVcvEkgiU2Q6Ky0v/aAAwDAQACEQMRAD8A+qdFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQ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5JoA6QrwkAZrjHRtx63fGBEl6v031CV0c0IqQtqyNw7U1NmTmknBedLitoSrHpx7VO+kdy6y9NOrDOgddy3+oumZ8RcmBrZm3COthxP1NSkoO0Z/hIx/OgDpMeK9rwZwM+a9oAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoorFSsHxwOSaAOOfjqsM/VHWv4arTa71J05PlX+4oausNCFvRj8qk7khYKSf1BqT3L4IHtfSLcOpfV3WmvrVBkNyU2WQqJFhPqQcjvIaZBWM/8AOFTDq/fek7/UDSs7WT81OotJSVzrYpiFNcSy44jao5abKVZTxgk08/8AGm6a/wDx7m//ACkn/wDUUAc09dulMfqL8eWiNOo1FqLR0VvSbym5ulp3yUhAQvCWg4AQE49sZq8+nHwmxOnOtLdqNPVfqhqNUJSyLZqHVTkyE6VIUj8RpScKxuyOfIFVx1psfw0df9TQtQaxfvcq7Q2DGYkQ412ilLZOSPw2xmofpzof8JelNQ2q925/VCLhbJTcyMp1y9uIS4hQUklKkEEZA4IoAuj+0NH/APpf1U4z/wDC1H/0dqrV0jeI2nukFkuUt0Nx4djjyHVqwPSlhKj+XgVWvUvq/wBGerWhbtpHUdyny7JdGw1JYTZ7ggrSFBQGQzkcpFa9UdWOi+sOnMvQ1zudyc07KhC3usNWq4trLISE7d6WQocAc5oA5s6BWDr11FtnUHqNpmydPLlYeqEtx4p1XLmh/wCSb3sNN9ttBAGzORnknPHirc/s6tSXvT+hdTdF9Ypaa1f01uHyKw0tS0uQXwXoywtWNw9TiRgJASlHGc1Z2l+v/SPRunLbYrRcpkS126OiLGYTZJ5CG0DAH7jngefeo1B170JtvV6d1NjS7gzrCdbBaZMxFquIQ8wFpUApvs7SoFCQFYyAMZxQBF/jYGOtHw1rIVtRqaSpRSM4HZQOf611ouQhCQSocnAGRyfyrlvrnc/h7+IuHaYut5d3ntWt1b0X5WBdIym1qABO5toH2FV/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
+<div class="mapbox"><img id="mapimg" src="assets/peta-lahan-referensi.jpg" alt="Peta Lahan UIN Imam Bonjol Padang"></div>
+<div class="muted" style="margin-top:8px">Peta referensi tertanam di dalam file HTML sehingga tidak memerlukan JPG eksternal.</div></section>
+<aside><section class="panel"><h2>Informasi peta sumber</h2>
+<div class="item"><span class="swatch" style="background:#a9b3b5"></span><b>Lahan UIN IB Padang</b><div class="muted">Arsiran kelabu pada gambar referensi</div></div>
+<div class="item"><span class="swatch" style="background:#e8d629"></span><b>Rencana jalan</b></div>
+<div class="item"><span class="swatch" style="background:#344cbe"></span><b>Rencana jalan pemukiman</b></div>
+<div class="item"><span class="swatch" style="background:#d93434"></span><b>Tanah hibah kaum Hendri</b></div>
+<div class="item"><span class="swatch" style="background:#2344b8"></span><b>Tanah fasum Koperasi UIN</b></div>
+<div class="item"><span class="swatch" style="background:#31c8c5"></span><b>Tanah hibah Nurma</b></div>
+<div class="item"><span class="swatch" style="background:#e9772d"></span><b>Tanah hibah Nasir</b></div>
+<div class="item"><span class="swatch" style="background:#60d33e"></span><b>Tanah perumahan</b></div>
+<div class="item"><span class="swatch" style="background:#c82ec5"></span><b>Tanah hibah Harneli / Ahmad Wira</b></div></section>
+<section class="panel" style="margin-top:14px"><h2>Volume cut to fill</h2><div class="item">Area 1 <b style="float:right">49.567,23 m³</b></div><div class="item">Area 2 <b style="float:right">217.106,44 m³</b></div><div class="item">Area 3 <b style="float:right">33.340,35 m³</b></div><div class="muted">Angka disalin dari legenda peta dan belum diverifikasi melalui survei.</div></section>
+<section class="panel" style="margin-top:14px"><h2>Langkah menuju peta final</h2><ol><li>Georeferensi ke citra satelit.</li><li>Digitasi semua bidang arsiran kelabu.</li><li>Validasi batas dan sistem koordinat.</li><li>Hitung luas setiap bidang dan total.</li></ol></section></aside></div>
+
+
+<section class="panel" id="institutional" style="margin:0 0 14px">
+  <div class="sectionhead"><div><h2>Institutional Land Intelligence</h2><p>Ikhtisar dinamis seluruh lokasi aset tanah UIN Imam Bonjol Padang.</p></div><span class="tag">Prototype 0.5</span></div>
+  <div class="kpi-grid">
+    <div class="kpi"><span>Total bidang tercatat</span><strong id="kpiParcels">0</strong><small>Register lokal</small></div>
+    <div class="kpi"><span>Total luas terinput</span><strong id="kpiArea">0 m²</strong><small>Bukan luas institusi final</small></div>
+    <div class="kpi"><span>Dokumen terverifikasi</span><strong id="kpiVerified">0</strong><small>Status verifikasi lengkap</small></div>
+    <div class="kpi"><span>Perlu tindak lanjut</span><strong id="kpiFollowup">0</strong><small>Legalitas atau data belum lengkap</small></div>
+  </div>
+  <div class="split">
+    <div><h3>Distribusi menurut lokasi</h3><div id="campusSummary" class="summary-list"><p class="muted">Belum ada data.</p></div></div>
+    <div><h3>Kualitas data</h3><div class="quality-track"><div id="qualityBar"></div></div><strong id="qualityText">0% kelengkapan dasar</strong><p class="muted">Diukur dari keberadaan ID, lokasi, luas, dokumen, sumber, dan status verifikasi pada catatan yang diinput.</p></div>
+  </div>
+  <div class="toolbar">
+    <div class="toolbar-actions">
+      <button type="button" id="backupJson">Cadangkan JSON</button>
+      <button type="button" id="importJson" class="secondary">Impor cadangan</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+    <span class="muted" id="lastSaved">Belum ada perubahan lokal</span>
+  </div>
+</section>
+\n<section class="panel" id="registry" style="margin-top:14px">
+  <h2>Land Registry — register bidang tanah</h2>
+  <p>Masukkan data bidang yang sudah memiliki dasar dokumen. Data contoh tidak diisi otomatis agar tidak menimbulkan klaim kepemilikan yang belum diverifikasi.</p>
+  <div class="warning" style="margin:10px 0">Penyimpanan prototipe berada di browser/perangkat yang digunakan. Belum tersinkron ke server UINIB atau Supabase.</div>
+  <form id="landForm" class="formgrid">
+    <label>ID bidang<input id="parcelId" required placeholder="Contoh: UINIB-K3-001"></label>
+    <label>Lokasi/unit kampus<select id="parcelCampus" required><option value="">Pilih lokasi</option><option>Kampus I</option><option>Kampus II</option><option>Kampus III Sungai Bangek</option><option>Tanah hibah di luar kampus</option><option>Aset tanah lainnya</option></select></label>
+    <label>Kategori perolehan<select id="parcelAcquisition"><option value="Belum diklasifikasikan">Belum diklasifikasikan</option><option>Pembelian</option><option>Hibah</option><option>Wakaf</option><option>Penyerahan pemerintah</option><option>Perolehan lainnya</option></select></label>
+    <label>Nama/lokasi bidang<input id="parcelName" required placeholder="Nama atau lokasi bidang"></label>
+    <label>Luas (m²)<input id="parcelArea" type="number" min="0" step="0.01" placeholder="Isi jika sudah terukur"></label>
+    <label>Status legalitas<select id="parcelStatus"><option value="Belum diverifikasi">Belum diverifikasi</option><option value="Sertifikat">Sertifikat</option><option value="Hibah">Hibah</option><option value="Penguasaan">Penguasaan</option><option value="Dalam pemeriksaan">Dalam pemeriksaan</option><option value="Sengketa">Sengketa</option></select></label>
+    <label>Penggunaan lahan<input id="parcelUse" placeholder="Contoh: fasilitas pendidikan"></label>
+    <label>Referensi dokumen<input id="parcelDoc" placeholder="Nomor sertifikat, akta, berita acara, dll."></label>
+    <label>Status verifikasi<select id="parcelVerification"><option value="Belum diperiksa">Belum diperiksa</option><option>Dokumen diperiksa</option><option>Lapangan diperiksa</option><option>Terverifikasi lengkap</option><option>Perlu tindak lanjut</option></select></label>
+    <label>Sumber data<input id="parcelSource" placeholder="Unit pengelola, nomor arsip, survei, dll."></label>
+    <label class="wide">Catatan verifikasi<textarea id="parcelNotes" rows="2" placeholder="Sumber data, tanggal pemeriksaan, petugas, dan catatan batas"></textarea></label>
+    <div class="wide actions"><button type="submit" id="saveParcel">Simpan bidang</button><button type="button" id="cancelEdit" hidden>Batal edit</button><button type="button" id="exportCsv">Ekspor CSV</button><button type="button" id="clearLocal">Hapus data lokal</button></div>
+  </form>
+  <div class="filterbar">
+    <input id="searchParcel" placeholder="Cari ID, lokasi, status, penggunaan…" aria-label="Cari register bidang">
+    <select id="filterCampus" aria-label="Filter lokasi"><option value="">Semua lokasi</option><option>Kampus I</option><option>Kampus II</option><option>Kampus III Sungai Bangek</option><option>Tanah hibah di luar kampus</option><option>Aset tanah lainnya</option></select>
+    <select id="filterVerification" aria-label="Filter verifikasi"><option value="">Semua status verifikasi</option><option>Belum diperiksa</option><option>Dokumen diperiksa</option><option>Lapangan diperiksa</option><option>Terverifikasi lengkap</option><option>Perlu tindak lanjut</option></select>
+  </div>
+  <div class="toolbar"><span class="muted" id="recordCount">0 bidang tercatat di perangkat ini</span><span class="muted">Filter hanya berlaku pada tampilan tabel.</span></div>
+  <div class="tablewrap"><table id="parcelTable">
+    <thead><tr><th>ID bidang</th><th>Lokasi/unit</th><th>Nama bidang</th><th>Luas (m²)</th><th>Legalitas</th><th>Verifikasi</th><th>Akuisisi</th><th>Aksi</th></tr></thead>
+    <tbody id="parcelRows"><tr><td colspan="7" class="empty">Belum ada data bidang. Tambahkan data hasil verifikasi.</td></tr></tbody>
+  </table></div>
+</section>
+
+
+<section class="panel" id="audit-section" style="margin-top:14px">
+  <div class="sectionhead"><div><h2>Audit Intelligence — riwayat aktivitas</h2><p>Jejak aktivitas dasar yang tersimpan pada browser/perangkat ini. Bukan audit trail server dan tidak dapat membuktikan identitas operator.</p></div><span class="tag">Lokal</span></div>
+  <div class="tablewrap"><table class="audit-table"><thead><tr><th>Waktu</th><th>Aktivitas</th><th>ID bidang</th><th>Keterangan</th></tr></thead><tbody id="auditRows"><tr><td colspan="4" class="empty">Belum ada aktivitas.</td></tr></tbody></table></div>
+  <div class="actions"><button type="button" id="exportAudit">Ekspor riwayat aktivitas CSV</button></div>
+</section>
+<section class="grid2" id="governance" style="margin-top:14px">
+  <div class="panel">
+    <h2>Data governance & verifikasi</h2>
+    <div class="item">Identitas bidang <b style="float:right">Wajib</b><div class="muted">ID unik dan lokasi yang dapat ditelusuri.</div></div>
+    <div class="item">Bukti legalitas <b style="float:right">Wajib</b><div class="muted">Sertifikat, akta hibah, berita acara, atau dokumen perolehan.</div></div>
+    <div class="item">Geometri spasial <b style="float:right">Belum tersedia</b><div class="muted">Koordinat, sistem referensi, sumber survei, dan tanggal digitasi.</div></div>
+    <div class="item">Audit perubahan <b style="float:right">Lokal</b><div class="muted">Riwayat dasar pada prototipe; belum menjadi audit trail server.</div></div>
+  </div>
+  <div class="panel">
+    <h2>Roadmap implementasi</h2>
+    <ol>
+      <li>Inventarisasi dokumen aset dan pemilik/penguasaan.</li>
+      <li>Georeferensi peta sumber dengan titik kontrol lapangan.</li>
+      <li>Digitasi batas bidang dan validasi topologi.</li>
+      <li>Integrasi PostGIS untuk peta bidang yang terukur.</li>
+      <li>Integrasi akun, persetujuan, dan audit trail.</li>
+      <li>Analitik luas, penggunaan, risiko, dan prioritas pengembangan.</li>
+    </ol>
+  </div>
+</section>
+<div class="muted" style="margin-top:16px">Sumber peta: gambar referensi pada Prototipe 0.4 yang disimpan di dalam HTML. Dashboard ini merupakan prototipe administrasi dan visualisasi, bukan bukti hak atas tanah atau peta ukur resmi.</div>
+
+</main>
+<script>
+let zoomScale=1;
+const mapImage=document.getElementById('mapimg');
+function zoom(f){zoomScale=Math.max(.4,Math.min(3,zoomScale*f));if(mapImage)mapImage.style.width=(100*zoomScale)+'%'}
+function resetZoom(){zoomScale=1;if(mapImage)mapImage.style.width='100%'}
+const STORAGE_KEY='uinib_land_registry_v04';
+const LEGACY_KEY='uinib_land_registry_v03';
+const AUDIT_KEY='uinib_land_audit_v04';
+let parcels=[],audit=[],editingId=null;
+try{parcels=JSON.parse(localStorage.getItem(STORAGE_KEY)||localStorage.getItem(LEGACY_KEY)||'[]');if(!Array.isArray(parcels))parcels=[];}catch(e){parcels=[];}
+try{audit=JSON.parse(localStorage.getItem(AUDIT_KEY)||'[]');if(!Array.isArray(audit))audit=[];}catch(e){audit=[];}
+const byId=id=>document.getElementById(id);
+const form=byId('landForm');
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function logEvent(action,id,detail){audit.unshift({at:new Date().toISOString(),action,id,detail});audit=audit.slice(0,500);try{localStorage.setItem(AUDIT_KEY,JSON.stringify(audit));}catch(e){}if(typeof renderAudit==='function')renderAudit();}
+function persist(action='update',id=''){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(parcels));localStorage.setItem('uinib_land_last_saved',new Date().toISOString());}catch(e){alert('Penyimpanan browser penuh atau tidak tersedia. Ekspor cadangan data Anda.');}logEvent(action,id,'Perubahan register lokal');renderRows();renderOverview();renderAudit();}
+function resetForm(){form.reset();editingId=null;byId('saveParcel').textContent='Simpan bidang';byId('cancelEdit').hidden=true;}
+function renderOverview(){
+ const total=parcels.length,area=parcels.reduce((a,p)=>a+(Number(p.area)||0),0);
+ const verified=parcels.filter(p=>p.verification==='Terverifikasi lengkap').length;
+ const follow=parcels.filter(p=>p.status==='Sengketa'||p.status==='Dalam pemeriksaan'||p.verification==='Perlu tindak lanjut
