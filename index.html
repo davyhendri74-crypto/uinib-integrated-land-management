@@ -1,192 +1,351 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UINIB Integrated Land Management System</title>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102d35">
+<title>UINIB-ILMS 2.3 | Data Governance & Resilience</title>
+<link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://{s}.tile.openstreetmap.org">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f6f6;color:#18343b;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-header{background:#123d40;color:#fff;padding:22px 4vw}h1{font-size:clamp(23px,3vw,34px);margin:5px 0}header p{margin:0;opacity:.85}
-main{max-width:1400px;margin:auto;padding:18px}.warning{padding:12px 14px;background:#fff7e2;border:1px solid #ead6a1;border-radius:10px;margin-bottom:14px}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}.card,.panel{background:#fff;border:1px solid #dce6e7;border-radius:13px;padding:15px;box-shadow:0 2px 8px #123d4008}.label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#617780}.value{font-size:clamp(18px,2vw,26px);font-weight:750;margin:5px 0}.muted{font-size:13px;color:#617780}
-.layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(260px,1fr);gap:14px}.panel h2{font-size:18px;margin:0 0 6px}.panel p{margin:0 0 12px;color:#617780;font-size:13px}
-.mapbox{border:1px solid #dce6e7;border-radius:9px;overflow:auto;background:#edf1f2;max-height:76vh;text-align:center}.mapbox img{display:block;width:100%;height:auto;min-width:320px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}button{background:white;border:1px solid #cbd9dc;border-radius:8px;padding:8px 11px;font-weight:650;cursor:pointer}
-.item{padding:9px 0;border-bottom:1px solid #edf1f2}.item:last-child{border:0}.swatch{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px}.note{background:#f7f9f9;padding:11px;border-radius:8px;margin-top:10px}
-@media(max-width:850px){.layout{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:450px){main{padding:11px}.card,.panel{padding:11px}.cards{gap:8px}.value{font-size:18px}}
+:root{--ink:#142f37;--muted:#647b80;--line:#dce7e5;--paper:#f3f7f6;--white:#fff;--teal:#0d5555;--teal2:#147a70;--gold:#d7a94b;--red:#b94b45;--shadow:0 12px 34px rgba(19,54,59,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}.sidebar{background:#102d35;color:#dce9e7;padding:22px 15px;position:sticky;top:0;height:100vh;overflow:auto}.brand{display:flex;align-items:center;gap:11px;padding:3px 9px 24px;border-bottom:1px solid #ffffff20}.brandmark{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#d9b15c,#f1d994);display:grid;place-items:center;color:#173a3b;font-weight:900;font-size:18px}.brand b{display:block;font-size:14px;letter-spacing:.06em}.brand small{color:#9db7b5}.navlabel{margin:24px 10px 8px;color:#789594;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#bfd0ce;text-align:left;padding:11px 12px;border-radius:10px;display:flex;align-items:center;gap:12px}.nav button:hover,.nav button.active{background:#ffffff13;color:white}.nav button.active{box-shadow:inset 3px 0 #e0bd6e}.nav .ico{width:18px;text-align:center;font-size:16px}.sidefoot{margin:28px 8px 0;padding:14px 10px;border:1px solid #ffffff20;border-radius:12px;color:#a8bfbc;font-size:11px}.main{min-width:0}.topbar{height:68px;background:#ffffffed;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:800;backdrop-filter:blur(12px)}.crumb{font-size:12px;color:var(--muted)}.crumb b{color:var(--ink)}.topactions{display:flex;align-items:center;gap:10px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;background:#fff;color:var(--muted);font-size:11px}.pill.demo{background:#fff7e4;border-color:#ead8a7;color:#805d19;font-weight:700}.avatar{width:34px;height:34px;border-radius:50%;background:#dcece8;color:#175b55;display:grid;place-items:center;font-weight:800}.content{max-width:1600px;margin:auto;padding:26px 30px 60px}.page{display:none}.page.active{display:block}.eyebrow{color:var(--teal2);font-size:10px;letter-spacing:.16em;font-weight:900;text-transform:uppercase}.heading{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;margin-bottom:22px}.heading h1{font-size:clamp(25px,3vw,36px);line-height:1.12;margin:6px 0;color:#14363b;letter-spacing:-.04em}.heading p{margin:0;color:var(--muted);max-width:760px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:white;color:var(--ink);padding:9px 13px;border-radius:9px;font-weight:700;font-size:12px}.btn:hover{border-color:#94b8ae}.btn.primary{background:var(--teal);color:white;border-color:var(--teal)}.btn.gold{background:#f5e9c9;border-color:#ead8a7;color:#644b18}.btn.danger{color:var(--red)}.grid{display:grid;gap:15px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}.card{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);min-width:0}.kpi{padding:18px}.kpi .label{font-size:11px;color:var(--muted);font-weight:700}.kpi .value{font-size:27px;font-weight:850;letter-spacing:-.04em;margin:7px 0 2px}.kpi .sub{font-size:10px;color:#819396}.kpi .symbol{float:right;width:33px;height:33px;border-radius:10px;background:#eaf3f0;display:grid;place-items:center;color:var(--teal);font-size:16px}.notice{padding:12px 15px;border-radius:11px;background:#fff8e9;border:1px solid #ead9aa;color:#6e5724;font-size:12px;margin-bottom:16px}.split{grid-template-columns:minmax(0,1.65fr) minmax(260px,.8fr)}.cardhead{padding:17px 19px;border-bottom:1px solid #edf1ef;display:flex;justify-content:space-between;align-items:center;gap:10px}.cardhead h3{font-size:14px;margin:0}.cardbody{padding:17px 19px}.mapbox{height:470px;width:100%;border-radius:0 0 15px 15px;background:#e8efec;z-index:1}.maptools{display:flex;gap:7px;flex-wrap:wrap}.maptools .btn{padding:7px 10px;font-size:11px}.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:10px;color:var(--muted);padding:12px 18px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}th{text-align:left;color:#718487;font-size:10px;letter-spacing:.06em;text-transform:uppercase;background:#f8faf9}td,th{padding:12px 13px;border-bottom:1px solid #edf1ef;white-space:nowrap}tr:last-child td{border-bottom:0}.status{display:inline-flex;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;background:#edf4f1;color:#316c59}.status.pending{background:#fff5df;color:#91691d}.status.restricted{background:#fcebea;color:#9d4943}.empty{text-align:center;color:#809194;padding:35px 15px}.empty b{display:block;color:#415b60;margin-bottom:5px}.field{display:grid;gap:5px}.field label{font-size:11px;font-weight:800;color:#536b70}.field input,.field select,.field textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}.field textarea{min-height:75px;resize:vertical}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.formgrid .wide{grid-column:1/-1}.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:13px}.toolbar input,.toolbar select{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:white}.toolbar input{min-width:220px}.modulegrid{grid-template-columns:repeat(3,minmax(0,1fr))}.module{padding:18px}.module .mi{width:38px;height:38px;border-radius:11px;background:#eaf3f0;display:grid;place-items:center;font-size:18px;margin-bottom:12px}.module h3{margin:0 0 5px;font-size:14px}.module p{margin:0;color:var(--muted);font-size:11px}.module .tag{display:inline-block;margin-top:12px;font-size:9px;font-weight:800;color:#7c651f;background:#fbf3df;padding:4px 7px;border-radius:999px}.barrow{display:grid;grid-template-columns:125px 1fr 34px;gap:9px;align-items:center;margin:12px 0;font-size:11px}.bar{height:8px;background:#edf2f0;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#0d5555,#67a89a);border-radius:20px}.timeline{border-left:2px solid #dce8e4;margin-left:6px;padding-left:17px}.event{position:relative;margin:0 0 17px}.event:before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#c69c48;left:-22px;top:5px}.event b{font-size:12px}.event small{display:block;color:#839396;font-size:10px}.modalback{display:none;position:fixed;inset:0;background:#102d3577;z-index:1500;align-items:center;justify-content:center;padding:15px}.modalback.open{display:flex}.modal{background:white;border-radius:16px;width:min(650px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 90px #102d3550}.modalhead{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modalhead h3{margin:0}.modalbody{padding:20px}.modalfoot{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}.toast{position:fixed;right:20px;bottom:20px;z-index:2000;background:#153d40;color:white;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);display:none;font-size:12px}.toast.show{display:block}.footnote{font-size:10px;color:#839396;margin-top:14px}.mobilemenu{display:none}.mapstatus{font-size:10px;color:var(--muted)}@media(max-width:1050px){.shell{grid-template-columns:210px minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}.modulegrid{grid-template-columns:repeat(2,1fr)}}@media(max-width:720px){.shell{display:block}.sidebar{position:fixed;z-index:1200;left:-270px;width:250px;transition:left .2s}.sidebar.open{left:0}.mobilemenu{display:inline-flex}.topbar{padding:0 14px;height:58px}.content{padding:20px 13px 45px}.heading{display:block}.heading .actions{margin-top:14px}.split{grid-template-columns:1fr}.kpis{gap:9px}.kpi{padding:13px}.kpi .value{font-size:22px}.mapbox{height:390px}.modulegrid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}.toolbar input{min-width:100%;width:100%}.topactions .pill{display:none}.heading p{font-size:12px}}
+</style>
 
-.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
-.formgrid label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#49636a}
-.formgrid input,.formgrid select,.formgrid textarea,.toolbar input{width:100%;border:1px solid #cbd9dc;border-radius:8px;padding:9px;background:#fff;color:#18343b;font:inherit;min-width:0}
-.formgrid .wide{grid-column:1/-1}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}
-.toolbar input{max-width:440px}
-.tablewrap{overflow:auto;border:1px solid #e1e9ea;border-radius:9px}
-table{width:100%;border-collapse:collapse;min-width:760px;background:#fff;font-size:13px}
-th,td{padding:10px;text-align:left;border-bottom:1px solid #edf1f2;vertical-align:top}
-th{background:#f5f8f8;color:#49636a;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
-td button{padding:5px 8px;margin:1px;font-size:12px}
-.empty{text-align:center;color:#71858a;padding:24px}
-.statuspill{display:inline-block;border-radius:99px;padding:3px 8px;background:#edf3f3;font-size:11px}
-@media(max-width:850px){.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
-@media(max-width:520px){.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}.toolbar{align-items:stretch;flex-direction:column}.toolbar input{max-width:none}}
+<style>
+#assuranceSection{margin:24px 0;padding:0}
+#assuranceSection .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#assuranceSection .kpi{border:1px solid var(--line,#dbe2ea);border-radius:12px;padding:14px;background:var(--card,#fff)}
+#assuranceSection .kpi span{display:block;font-size:12px;color:var(--muted,#64748b)}
+#assuranceSection .kpi strong{display:block;font-size:24px;margin-top:6px}
+#assuranceSection .tablewrap{overflow:auto}
+#assuranceSection table{width:100%;border-collapse:collapse}
+#assuranceSection th,#assuranceSection td{padding:10px;border-bottom:1px solid var(--line,#dbe2ea);text-align:left;font-size:13px}
+@media(max-width:760px){#assuranceSection .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 
-
-.sectionhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.tag{background:#e8f3ef;color:#17664f;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:800;white-space:nowrap}
-.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
-.kpi{background:linear-gradient(145deg,#f7faf9,#eef5f3);border:1px solid #dce9e5;border-radius:10px;padding:13px}
-.kpi span,.kpi small{display:block;color:#617780;font-size:11px}.kpi strong{display:block;font-size:clamp(20px,2.5vw,29px);margin:4px 0;color:#174d43}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-top:1px solid #e8eeee;padding-top:12px}
-.split h3{font-size:14px;margin:0 0 8px}
-.summary-list{display:grid;gap:7px}.summary-row{display:flex;justify-content:space-between;gap:10px;padding:7px 9px;background:#f6f9f8;border-radius:7px;font-size:12px}
-.quality-track{height:10px;background:#e7eeee;border-radius:99px;overflow:hidden;margin:12px 0 7px}
-.quality-track div{height:100%;width:0;background:#19866b;transition:width .2s}
-.toolbar-actions{display:flex;gap:7px;flex-wrap:wrap}
-button.secondary{background:#edf3f3;color:#21474a}
-@media(max-width:760px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}}
-
-.navbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #dce6e7;padding:9px 4vw;display:flex;gap:8px;overflow:auto}
-.navbar a{font-size:12px;font-weight:700;color:#28565a;text-decoration:none;padding:7px 10px;border-radius:7px;white-space:nowrap}
-.navbar a:hover{background:#e8f3ef}
-.filterbar{display:grid;grid-template-columns:minmax(220px,1fr) minmax(150px,.45fr) minmax(150px,.45fr);gap:8px;margin:10px 0}
-.filterbar select{border:1px solid #cbd9dc;border-radius:8px;padding:9px;background:#fff;color:#18343b;font:inherit}
-.audit-table{width:100%;border-collapse:collapse;font-size:12px}.audit-table th,.audit-table td{padding:8px;border-bottom:1px solid #edf1f2;text-align:left}.audit-table th{background:#f5f8f8}
-.pill-ok{background:#e7f5ed;color:#17664f}.pill-warn{background:#fff2d6;color:#785b24}
-@media(max-width:600px){.filterbar{grid-template-columns:1fr}.navbar{padding:8px 11px}}
-
-/* v0.6: responsive map asset */
-.mapbox{overflow:hidden;max-width:100%;}
-.mapbox img{display:block;width:100%;height:auto;max-width:100%;object-fit:contain;}
-</style></head><body>
-<header><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase">UINIB LAND INTELLIGENCE • PROTOTIPE 0.6</div><h1>UINIB Integrated Land Management System</h1><p>Seluruh kampus dan tanah hibah UIN Imam Bonjol Padang • Institutional Land Intelligence</p></header>
-
-<nav class="navbar" aria-label="Navigasi portal">
-<a href="#institutional">Ikhtisar</a><a href="#map-section">Peta referensi</a><a href="#registry">Register aset</a><a href="#audit-section">Riwayat aktivitas</a><a href="#governance">Tata kelola</a>
-</nav>
-<main>
-<div class="warning"><b>Informasi operasional:</b> versi ini tetap berupa prototipe statis. Catatan yang dimasukkan tersimpan di browser/perangkat masing-masing, bukan dibagikan otomatis kepada pengunjung lain. Jangan masukkan nomor identitas pribadi atau mengunggah dokumen legal sensitif ke portal publik.</div>
-<div class="warning"><b>Status prototipe:</b> peta referensi telah tertanam. Data luas, batas bidang, dan status legalitas tetap menunggu verifikasi dokumen resmi serta survei atau digitasi geospasial.</div>
-<section class="cards">
-<div class="card"><div class="label">Luas total lahan</div><div class="value">Belum dihitung</div><div class="muted">Menunggu digitasi batas</div></div>
-<div class="card"><div class="label">Bidang lahan</div><div class="value">Belum dipetakan</div><div class="muted">Jumlah bidang belum diverifikasi</div></div>
-<div class="card"><div class="label">Area cut</div><div class="value">63.169,28 m²</div><div class="muted">Sesuai keterangan pada peta sumber</div></div>
-<div class="card"><div class="label">Area fill</div><div class="value">63.169,28 m²</div><div class="muted">Sesuai keterangan pada peta sumber</div></div>
-</section>
-<div class="layout" id="map-section"><section class="panel"><h2>Peta lahan — referensi visual</h2><p>Gambar peta dengan arsiran kelabu sebagai penanda lahan UIN. Gunakan kontrol di bawah untuk memperbesar.</p>
-<div class="actions"><button onclick="zoom(1.2)">Perbesar +</button><button onclick="zoom(1/1.2)">Perkecil −</button><button onclick="resetZoom()">Reset tampilan</button></div>
-<div class="mapbox"><img id="mapimg" src="assets/peta-lahan-referensi.jpg" alt="Peta Lahan UIN Imam Bonjol Padang"></div>
-<div class="muted" style="margin-top:8px">Peta referensi tertanam di dalam file HTML sehingga tidak memerlukan JPG eksternal.</div></section>
-<aside><section class="panel"><h2>Informasi peta sumber</h2>
-<div class="item"><span class="swatch" style="background:#a9b3b5"></span><b>Lahan UIN IB Padang</b><div class="muted">Arsiran kelabu pada gambar referensi</div></div>
-<div class="item"><span class="swatch" style="background:#e8d629"></span><b>Rencana jalan</b></div>
-<div class="item"><span class="swatch" style="background:#344cbe"></span><b>Rencana jalan pemukiman</b></div>
-<div class="item"><span class="swatch" style="background:#d93434"></span><b>Tanah hibah kaum Hendri</b></div>
-<div class="item"><span class="swatch" style="background:#2344b8"></span><b>Tanah fasum Koperasi UIN</b></div>
-<div class="item"><span class="swatch" style="background:#31c8c5"></span><b>Tanah hibah Nurma</b></div>
-<div class="item"><span class="swatch" style="background:#e9772d"></span><b>Tanah hibah Nasir</b></div>
-<div class="item"><span class="swatch" style="background:#60d33e"></span><b>Tanah perumahan</b></div>
-<div class="item"><span class="swatch" style="background:#c82ec5"></span><b>Tanah hibah Harneli / Ahmad Wira</b></div></section>
-<section class="panel" style="margin-top:14px"><h2>Volume cut to fill</h2><div class="item">Area 1 <b style="float:right">49.567,23 m³</b></div><div class="item">Area 2 <b style="float:right">217.106,44 m³</b></div><div class="item">Area 3 <b style="float:right">33.340,35 m³</b></div><div class="muted">Angka disalin dari legenda peta dan belum diverifikasi melalui survei.</div></section>
-<section class="panel" style="margin-top:14px"><h2>Langkah menuju peta final</h2><ol><li>Georeferensi ke citra satelit.</li><li>Digitasi semua bidang arsiran kelabu.</li><li>Validasi batas dan sistem koordinat.</li><li>Hitung luas setiap bidang dan total.</li></ol></section></aside></div>
-
-
-<section class="panel" id="institutional" style="margin:0 0 14px">
-  <div class="sectionhead"><div><h2>Institutional Land Intelligence</h2><p>Ikhtisar dinamis seluruh lokasi aset tanah UIN Imam Bonjol Padang.</p></div><span class="tag">Prototype 0.5</span></div>
-  <div class="kpi-grid">
-    <div class="kpi"><span>Total bidang tercatat</span><strong id="kpiParcels">0</strong><small>Register lokal</small></div>
-    <div class="kpi"><span>Total luas terinput</span><strong id="kpiArea">0 m²</strong><small>Bukan luas institusi final</small></div>
-    <div class="kpi"><span>Dokumen terverifikasi</span><strong id="kpiVerified">0</strong><small>Status verifikasi lengkap</small></div>
-    <div class="kpi"><span>Perlu tindak lanjut</span><strong id="kpiFollowup">0</strong><small>Legalitas atau data belum lengkap</small></div>
-  </div>
-  <div class="split">
-    <div><h3>Distribusi menurut lokasi</h3><div id="campusSummary" class="summary-list"><p class="muted">Belum ada data.</p></div></div>
-    <div><h3>Kualitas data</h3><div class="quality-track"><div id="qualityBar"></div></div><strong id="qualityText">0% kelengkapan dasar</strong><p class="muted">Diukur dari keberadaan ID, lokasi, luas, dokumen, sumber, dan status verifikasi pada catatan yang diinput.</p></div>
-  </div>
-  <div class="toolbar">
-    <div class="toolbar-actions">
-      <button type="button" id="backupJson">Cadangkan JSON</button>
-      <button type="button" id="importJson" class="secondary">Impor cadangan</button>
-      <input type="file" id="importFile" accept=".json,application/json" hidden>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brandmark">U</div><div><b>UINIB · ILMS</b><small>Land Intelligence 2.2</small></div></div>
+ <div class="navlabel">Workspace</div>
+ <nav class="nav" id="nav">
+  <button class="active" data-page="overview"><span class="ico">▦</span>Executive Overview</button>
+  <button data-page="gis"><span class="ico">⌖</span>GIS & Digital Twin</button>
+  <button data-page="registry"><span class="ico">▤</span>Land Registry</button>
+  <button data-page="documents"><span class="ico">▧</span>Legal Documents</button>
+  <button data-page="analytics"><span class="ico">◫</span>Spatial Analytics</button>
+  <button data-page="governance"><span class="ico">◎</span>Governance & Audit</button>
+  <button data-page="assistant"><span class="ico">✧</span>Intelligence Desk</button>
+ </nav>
+ <div class="navlabel">Administration</div>
+ <nav class="nav">
+  <button data-page="settings"><span class="ico">⚙</span>System Readiness</button>
+ </nav>
+ <div class="sidefoot"><b>Institution-wide coverage</b><br>Seluruh kampus, tanah hibah di luar kampus, dan aset tanah UIN Imam Bonjol Padang.</div>
+</aside>
+<section class="main">
+ <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="btn mobilemenu" id="mobilemenu">☰</button><div class="crumb">UINIB / <b id="crumb">Executive Overview</b></div></div><div class="topactions"><span class="pill demo">PREVIEW · DATA BELUM TERHUBUNG</span><span class="pill">Mode publik terbatas</span><div class="avatar">U</div></div></header>
+ <main class="content">
+  <section class="page active" id="page-overview">
+   <div class="heading"><div><div class="eyebrow">Institutional Land Intelligence</div><h1>Executive Overview</h1><p>Pusat kendali aset tanah universitas: inventaris, spasial, legalitas, risiko, dan tata kelola dalam satu ruang kerja.</p></div><div class="actions"><button class="btn" onclick="exportBackup()">⇩ Backup data</button><button class="btn primary" onclick="openParcel()">＋ Daftarkan bidang</button></div></div>
+   <div class="notice"><b>Mode demonstrasi:</b> angka aset belum ditampilkan karena data resmi UINIB belum dihubungkan. Jangan gunakan tampilan ini sebagai laporan jumlah, luas, nilai, atau status kepemilikan aset.</div>
+   <div class="card" style="padding:13px 16px;margin-bottom:15px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><b style="font-size:12px">Data Quality & Integrity Monitor</b><div style="font-size:10px;color:#718487">Pemeriksaan otomatis pada kelengkapan atribut, ID ganda, geometri, dan konsistensi luas.</div></div><div style="display:flex;gap:8px;align-items:center"><span class="pill" id="integrityBadge">Menunggu pemeriksaan</span><button class="btn" onclick="runIntegrityCheck()">Jalankan pemeriksaan</button></div><div id="integritySummary" style="width:100%;font-size:11px;color:#647b80"></div></div>
+   <div class="grid kpis">
+    <div class="card kpi"><span class="symbol">▤</span><div class="label">Bidang terdaftar</div><div class="value" id="kpi-parcels">0</div><div class="sub">Data nyata yang dimasukkan ke sistem ini</div></div>
+    <div class="card kpi"><span class="symbol">⌖</span><div class="label">Bidang terpetakan</div><div class="value" id="kpi-mapped">0</div><div class="sub">Memiliki geometri tersimpan</div></div>
+    <div class="card kpi"><span class="symbol">▧</span><div class="label">Dokumen terindeks</div><div class="value" id="kpi-docs">0</div><div class="sub">Metadata dokumen, bukan isi sertifikat</div></div>
+    <div class="card kpi"><span class="symbol">◎</span><div class="label">Perlu verifikasi</div><div class="value" id="kpi-review">0</div><div class="sub">Status pemeriksaan belum selesai</div></div>
+   </div>
+   <div class="grid split">
+    <div class="card"><div class="cardhead"><h3>Spatial command map</h3><button class="btn" onclick="showPage('gis')">Buka GIS →</button></div><div id="overviewMap" style="height:330px;border-radius:0 0 15px 15px"></div><div class="legend"><span><i class="dot" style="background:#168b79"></i>Bidang terverifikasi</span><span><i class="dot" style="background:#d6a64a"></i>Menunggu verifikasi</span><span><i class="dot" style="background:#b94b45"></i>Perlu tindak lanjut</span></div></div>
+    <div class="card"><div class="cardhead"><h3>Governance pulse</h3><span class="status pending">Belum tersambung</span></div><div class="cardbody"><div class="event"><b>Legal assurance</b><small>Indeks legalitas menunggu data dokumen resmi.</small></div><div class="event"><b>Spatial assurance</b><small>Validasi koordinat dan batas bidang belum dilakukan.</small></div><div class="event"><b>Data assurance</b><small>Rekonsiliasi dengan register aset universitas diperlukan.</small></div><div class="event"><b>Audit assurance</b><small>Audit trail server aktif setelah backend diintegrasikan.</small></div></div></div>
+   </div>
+   <div class="card" style="margin-top:16px"><div class="cardhead"><h3>Aktivitas lokal terbaru</h3><button class="btn" onclick="showPage('governance')">Lihat audit →</button></div><div id="recentActivity" class="cardbody"><div class="empty"><b>Belum ada aktivitas</b>Aktivitas akan tercatat setelah data dimasukkan di browser ini.</div></div></div>
+  </section>
+  <section class="page" id="page-gis">
+   <div class="heading"><div><div class="eyebrow">Spatial command centre</div><h1>GIS & Digital Twin</h1><p>Pemetaan bidang, pengukuran geometri, dan pertukaran data spasial. Gunakan batas yang berasal dari survei atau dokumen resmi.</p></div><div class="actions"><button class="btn" onclick="exportGeoJSON()">⇩ GeoJSON</button><button class="btn primary" onclick="document.getElementById('geoFile').click()">＋ Impor GeoJSON</button><input id="geoFile" type="file" accept=".geojson,.json,application/geo+json,application/json" hidden></div></div>
+   <div class="notice"><b>Catatan akurasi:</b> peta dasar hanya untuk orientasi. Titik awal peta bukan lokasi bidang resmi. Digitasi di layar tidak menggantikan pengukuran kadastral atau verifikasi BPN.</div>
+   <div class="card"><div class="cardhead"><h3>Interactive parcel workspace</h3><div class="maptools"><button class="btn" onclick="locatePadang()">Ke Padang</button><button class="btn" onclick="fitAll()">Tampilkan semua bidang</button><button class="btn" onclick="clearSelection()">Reset pilihan</button></div></div><div id="mainMap" class="mapbox"></div><div class="legend"><span><i class="dot" style="background:#168b79"></i>Terverifikasi</span><span><i class="dot" style="background:#d6a64a"></i>Belum diverifikasi</span><span><i class="dot" style="background:#b94b45"></i>Perlu tindak lanjut</span><span class="mapstatus" id="mapStatus">Menyiapkan peta…</span></div></div>
+   <p class="footnote">Peta dasar OpenStreetMap memerlukan koneksi internet. Geometri pada prototipe ini tersimpan di localStorage browser, belum di PostGIS.</p>
+  </section>
+  <section class="page" id="page-registry">
+   <div class="heading"><div><div class="eyebrow">Institutional asset register</div><h1>Land Registry</h1><p>Register induk bidang tanah lintas lokasi dengan identitas, asal perolehan, penggunaan, verifikasi, dan referensi spasial.</p></div><div class="actions"><button class="btn" onclick="exportCSV()">⇩ Ekspor CSV</button><button class="btn" onclick="document.getElementById('csvFile').click()">⇧ Impor CSV</button><input id="csvFile" type="file" accept=".csv,text/csv" hidden><button class="btn primary" onclick="openParcel()">＋ Tambah bidang</button></div></div>
+   <div class="toolbar"><input id="searchParcel" placeholder="Cari ID, nama bidang, lokasi…"><select id="filterStatus"><option value="">Semua status</option><option>Belum diverifikasi</option><option>Terverifikasi</option><option>Perlu tindak lanjut</option></select><select id="filterCampus"><option value="">Semua lokasi</option></select></div>
+   <div class="card"><div class="tablewrap"><table><thead><tr><th>ID bidang</th><th>Nama / lokasi</th><th>Perolehan</th><th>Luas (m²)</th><th>Status</th><th>Geometri</th><th>Aksi</th></tr></thead><tbody id="parcelRows"></tbody></table></div><div id="emptyRegistry" class="empty"><b>Register masih kosong</b>Masukkan data dari dokumen resmi atau impor setelah proses validasi.</div></div>
+  </section>
+  <section class="page" id="page-documents">
+   <div class="heading"><div><div class="eyebrow">Legal evidence management</div><h1>Legal Documents</h1><p>Indeks metadata dokumen perolehan dan penguasaan tanah. Berkas sensitif harus ditempatkan di penyimpanan privat dengan kontrol akses.</p></div><div class="actions"><button class="btn primary" onclick="openDocument()">＋ Indeks dokumen</button></div></div>
+   <div class="notice">Jangan unggah sertifikat, identitas pribadi, atau dokumen hukum rahasia ke repository GitHub publik. Modul ini hanya menyimpan metadata lokal tanpa mengunggah isi dokumen.</div>
+   <div class="card"><div class="tablewrap"><table><thead><tr><th>Referensi</th><th>Jenis dokumen</th><th>ID bidang</th><th>Tanggal</th><th>Status verifikasi</th></tr></thead><tbody id="docRows"></tbody></table></div><div id="emptyDocs" class="empty"><b>Belum ada metadata dokumen</b>Indeks dokumen akan tampil setelah didaftarkan.</div></div>
+  </section>
+  <section class="page" id="page-analytics">
+   <div class="heading"><div><div class="eyebrow">Evidence-based spatial analysis</div><h1>Spatial Analytics</h1><p>Analitik luas, persebaran, status verifikasi, dan kelengkapan data berdasarkan register yang benar-benar dimasukkan.</p></div><button class="btn" onclick="refreshAll()">↻ Perbarui analitik</button></div>
+   <div class="grid split"><div class="card"><div class="cardhead"><h3>Status verifikasi bidang</h3></div><div class="cardbody" id="statusChart"><div class="empty">Belum ada data untuk dianalisis.</div></div></div><div class="card"><div class="cardhead"><h3>Ringkasan luas terdaftar</h3></div><div class="cardbody"><div class="eyebrow">TOTAL LUAS YANG DIINPUT</div><div class="value" id="totalArea" style="font-size:30px;font-weight:850;margin:8px 0">0 m²</div><div class="footnote">Nilai ini hanya penjumlahan catatan lokal, bukan angka resmi UINIB.</div></div></div></div>
+   <div class="card" style="margin-top:16px"><div class="cardhead"><h3>Kelengkapan atribut register</h3></div><div class="cardbody" id="completeness"></div></div>
+  </section>
+  <section class="page" id="page-governance">
+   <div class="heading"><div><div class="eyebrow">Accountability & controls</div><h1>Governance & Audit</h1><p>Catatan aktivitas prototipe pada perangkat ini. Audit resmi lintas pengguna membutuhkan backend dan kontrol server.</p></div><div class="actions"><button class="btn" onclick="exportAudit()">⇩ Ekspor log</button><button class="btn danger" onclick="clearAudit()">Hapus log lokal</button></div></div>
+   <div class="notice"><b>Batas audit:</b> log ini dapat diubah atau dihapus melalui browser dan tidak membuktikan identitas pelaku. Jangan menggunakannya sebagai audit trail resmi.</div>
+   <div class="card"><div class="cardhead"><h3>Local activity log</h3><span class="pill">Browser ini saja</span></div><div class="tablewrap"><table><thead><tr><th>Waktu</th><th>Pengguna demo</th><th>Aktivitas</th><th>Objek</th></tr></thead><tbody id="auditRows"></tbody></table></div><div id="emptyAudit" class="empty">Belum ada catatan aktivitas.</div></div>
+  </section>
+  <section class="page" id="page-assistant">
+   <div class="heading"><div><div class="eyebrow">Decision support workspace</div><h1>Intelligence Desk</h1><p>Asisten panduan berbasis aturan sederhana untuk membantu menyiapkan pemeriksaan register. Belum terhubung ke model AI atau dokumen institusi.</p></div></div>
+   <div class="grid split"><div class="card"><div class="cardhead"><h3>Asset readiness checker</h3></div><div class="cardbody"><p style="color:var(--muted);font-size:12px">Pilih bidang untuk memeriksa atribut yang masih kosong atau status yang membutuhkan tindak lanjut.</p><div class="field"><label>Bidang tanah</label><select id="assistantParcel"><option value="">Pilih bidang</option></select></div><button class="btn primary" style="margin-top:12px" onclick="runAssistant()">Jalankan pemeriksaan</button><div id="assistantResult" style="margin-top:16px"></div></div></div><div class="card"><div class="cardhead"><h3>Prinsip penggunaan</h3></div><div class="cardbody"><div class="event"><b>Evidence first</b><small>Setiap klaim legalitas harus merujuk dokumen yang dapat diverifikasi.</small></div><div class="event"><b>Spatial integrity</b><small>Koordinat dan luas harus berasal dari sumber ukur yang jelas.</small></div><div class="event"><b>Least privilege</b><small>Pengguna hanya boleh melihat dan mengubah data sesuai kewenangannya.</small></div><div class="event"><b>Human approval</b><small>AI hanya membantu analisis, bukan menetapkan status hukum.</small></div></div></div></div>
+  </section>
+  <section class="page" id="page-settings">
+   <div class="heading"><div><div class="eyebrow">Production readiness</div><h1>System Readiness</h1><p>Panel transparansi kemampuan yang sudah tersedia pada prototipe dan komponen yang masih membutuhkan layanan institusi.</p></div></div>
+   <div class="grid modulegrid">
+    <div class="card module"><div class="mi">⌖</div><h3>GIS browser workspace</h3><p>Peta web, digitasi, GeoJSON, dan kalkulasi geometri dasar.</p><span class="tag">PROTOTYPE AVAILABLE</span></div>
+    <div class="card module"><div class="mi">▤</div><h3>Local asset registry</h3><p>Tambah, edit, cari, filter, dan ekspor register pada browser.</p><span class="tag">LOCAL ONLY</span></div>
+    <div class="card module"><div class="mi">▧</div><h3>Legal evidence index</h3><p>Metadata dokumen tanpa penyimpanan berkas rahasia.</p><span class="tag">LOCAL ONLY</span></div>
+    <div class="card module"><div class="mi">◈</div><h3>PostGIS database</h3><p>Database institusi, relasi bidang, indeks spasial, dan sinkronisasi.</p><span class="tag">NOT CONNECTED</span></div>
+    <div class="card module"><div class="mi">♙</div><h3>Institutional identity</h3><p>SSO, MFA, role-based access, dan lifecycle pengguna.</p><span class="tag">NOT CONNECTED</span></div>
+    <div class="card module"><div class="mi">◉</div><h3>Server audit & backup</h3><p>Log append-only, backup terjadwal, pemulihan, dan monitoring.</p><span class="tag">NOT CONNECTED</span></div>
+    <div class="card module"><div class="mi">✧</div><h3>AI document intelligence</h3><p>OCR, ekstraksi metadata, retrieval privat, dan human review.</p><span class="tag">NOT CONNECTED</span></div>
+    <div class="card module"><div class="mi">▥</div><h3>3D digital twin</h3><p>DEM, terrain, citra, model elevasi, dan visualisasi 3D.</p><span class="tag">NOT CONNECTED</span></div>
+    <div class="card module"><div class="mi">🔐</div><h3>Security assurance</h3><p>Threat modelling, RLS, penetration test, dan audit keamanan.</p><span class="tag">REQUIRES IMPLEMENTATION</span></div>
+   </div>
+   <div class="card" style="margin-top:16px">
+    <div class="cardhead"><h3>Data resilience & controlled recovery</h3><span class="pill">Local prototype</span></div>
+    <div class="cardbody">
+     <p style="font-size:12px;color:var(--muted)">Buat cadangan seluruh register, metadata dokumen, geometri, dan log lokal. Pemulihan akan mengganti data lokal pada browser ini setelah konfirmasi.</p>
+     <div class="actions">
+      <button class="btn primary" onclick="exportBackup()">⇩ Unduh backup lengkap</button>
+      <button class="btn" onclick="document.getElementById('backupFile').click()">⇧ Pulihkan dari backup</button>
+      <input id="backupFile" type="file" accept=".json,application/json" hidden>
+     </div>
+     <div class="notice" style="margin-top:13px;margin-bottom:0">Backup lokal bukan backup institusi: simpan salinan terenkripsi di lokasi yang disetujui UINIB. Jangan memasukkan dokumen hukum atau data pribadi ke repository publik.</div>
     </div>
-    <span class="muted" id="lastSaved">Belum ada perubahan lokal</span>
-  </div>
+   </div>
+   <div class="card" style="margin-top:16px"><div class="cardhead"><h3>Data connection configuration</h3><span class="status pending">Disconnected</span></div><div class="cardbody"><p style="font-size:12px;color:var(--muted)">Integrasi Supabase/PostGIS belum diaktifkan. Jangan menempelkan service-role key atau secret key ke halaman publik. Konfigurasi koneksi harus dilakukan melalui environment secrets dan backend yang aman.</p><div class="field"><label>Project status</label><input value="Frontend preview — no institutional backend configured" disabled></div></div></div>
+  </section>
+ 
+<section class="section" id="assuranceSection">
+ <div class="sectionhead">
+  <div><div class="eyebrow">INSTITUTIONAL ASSURANCE</div><h2>Data Assurance & Provenance</h2>
+  <p class="muted">Pemeriksaan kelengkapan metadata, jejak sumber, dan status verifikasi. Ini bukan pemeriksaan keabsahan hukum atau pengukuran kadastral.</p></div>
+  <span class="pill">Prototype · local data</span>
+ </div>
+ <div class="grid grid-4" id="assuranceKpis">
+  <div class="kpi"><span>Total bidang</span><strong id="assTotal">0</strong></div>
+  <div class="kpi"><span>Memiliki sumber</span><strong id="assSource">0</strong></div>
+  <div class="kpi"><span>Perlu verifikasi</span><strong id="assReview">0</strong></div>
+  <div class="kpi"><span>Metadata lengkap</span><strong id="assComplete">0%</strong></div>
+ </div>
+ <div class="card" style="margin-top:14px"><div class="cardhead"><h3>Assurance findings</h3><button class="btn small" onclick="runAssurance()">Jalankan pemeriksaan</button></div>
+ <div class="cardbody"><div id="assuranceFindings" class="muted">Pemeriksaan belum dijalankan.</div></div></div>
+ <div class="card" style="margin-top:14px"><div class="cardhead"><h3>Provenance requirements</h3></div>
+ <div class="cardbody"><p class="muted">Untuk setiap bidang, lengkapi atribut sumber data dan verifikasi pada register resmi. Kolom yang belum tersedia pada prototipe ditandai sebagai kebutuhan pengembangan backend.</p>
+ <div class="tablewrap"><table><thead><tr><th>Atribut</th><th>Tujuan</th><th>Status prototipe</th></tr></thead><tbody>
+ <tr><td>Source reference</td><td>Nomor/identitas dokumen sumber</td><td><span class="pill">Sebagian tersedia</span></td></tr>
+ <tr><td>Source date</td><td>Tanggal dokumen atau akuisisi data</td><td><span class="pill warn">Belum terstruktur</span></td></tr>
+ <tr><td>Responsible unit</td><td>Unit pemilik/pengelola data</td><td><span class="pill warn">Belum terstruktur</span></td></tr>
+ <tr><td>Verification actor & timestamp</td><td>Siapa memverifikasi dan kapan</td><td><span class="pill warn">Belum tersedia</span></td></tr>
+ <tr><td>Survey method, CRS, accuracy</td><td>Mutu dan konteks geometri spasial</td><td><span class="pill warn">Belum tersedia</span></td></tr>
+ </tbody></table></div></div></div>
 </section>
-\n<section class="panel" id="registry" style="margin-top:14px">
-  <h2>Land Registry — register bidang tanah</h2>
-  <p>Masukkan data bidang yang sudah memiliki dasar dokumen. Data contoh tidak diisi otomatis agar tidak menimbulkan klaim kepemilikan yang belum diverifikasi.</p>
-  <div class="warning" style="margin:10px 0">Penyimpanan prototipe berada di browser/perangkat yang digunakan. Belum tersinkron ke server UINIB atau Supabase.</div>
-  <form id="landForm" class="formgrid">
-    <label>ID bidang<input id="parcelId" required placeholder="Contoh: UINIB-K3-001"></label>
-    <label>Lokasi/unit kampus<select id="parcelCampus" required><option value="">Pilih lokasi</option><option>Kampus I</option><option>Kampus II</option><option>Kampus III Sungai Bangek</option><option>Tanah hibah di luar kampus</option><option>Aset tanah lainnya</option></select></label>
-    <label>Kategori perolehan<select id="parcelAcquisition"><option value="Belum diklasifikasikan">Belum diklasifikasikan</option><option>Pembelian</option><option>Hibah</option><option>Wakaf</option><option>Penyerahan pemerintah</option><option>Perolehan lainnya</option></select></label>
-    <label>Nama/lokasi bidang<input id="parcelName" required placeholder="Nama atau lokasi bidang"></label>
-    <label>Luas (m²)<input id="parcelArea" type="number" min="0" step="0.01" placeholder="Isi jika sudah terukur"></label>
-    <label>Status legalitas<select id="parcelStatus"><option value="Belum diverifikasi">Belum diverifikasi</option><option value="Sertifikat">Sertifikat</option><option value="Hibah">Hibah</option><option value="Penguasaan">Penguasaan</option><option value="Dalam pemeriksaan">Dalam pemeriksaan</option><option value="Sengketa">Sengketa</option></select></label>
-    <label>Penggunaan lahan<input id="parcelUse" placeholder="Contoh: fasilitas pendidikan"></label>
-    <label>Referensi dokumen<input id="parcelDoc" placeholder="Nomor sertifikat, akta, berita acara, dll."></label>
-    <label>Status verifikasi<select id="parcelVerification"><option value="Belum diperiksa">Belum diperiksa</option><option>Dokumen diperiksa</option><option>Lapangan diperiksa</option><option>Terverifikasi lengkap</option><option>Perlu tindak lanjut</option></select></label>
-    <label>Sumber data<input id="parcelSource" placeholder="Unit pengelola, nomor arsip, survei, dll."></label>
-    <label class="wide">Catatan verifikasi<textarea id="parcelNotes" rows="2" placeholder="Sumber data, tanggal pemeriksaan, petugas, dan catatan batas"></textarea></label>
-    <div class="wide actions"><button type="submit" id="saveParcel">Simpan bidang</button><button type="button" id="cancelEdit" hidden>Batal edit</button><button type="button" id="exportCsv">Ekspor CSV</button><button type="button" id="clearLocal">Hapus data lokal</button></div>
-  </form>
-  <div class="filterbar">
-    <input id="searchParcel" placeholder="Cari ID, lokasi, status, penggunaan…" aria-label="Cari register bidang">
-    <select id="filterCampus" aria-label="Filter lokasi"><option value="">Semua lokasi</option><option>Kampus I</option><option>Kampus II</option><option>Kampus III Sungai Bangek</option><option>Tanah hibah di luar kampus</option><option>Aset tanah lainnya</option></select>
-    <select id="filterVerification" aria-label="Filter verifikasi"><option value="">Semua status verifikasi</option><option>Belum diperiksa</option><option>Dokumen diperiksa</option><option>Lapangan diperiksa</option><option>Terverifikasi lengkap</option><option>Perlu tindak lanjut</option></select>
-  </div>
-  <div class="toolbar"><span class="muted" id="recordCount">0 bidang tercatat di perangkat ini</span><span class="muted">Filter hanya berlaku pada tampilan tabel.</span></div>
-  <div class="tablewrap"><table id="parcelTable">
-    <thead><tr><th>ID bidang</th><th>Lokasi/unit</th><th>Nama bidang</th><th>Luas (m²)</th><th>Legalitas</th><th>Verifikasi</th><th>Akuisisi</th><th>Aksi</th></tr></thead>
-    <tbody id="parcelRows"><tr><td colspan="7" class="empty">Belum ada data bidang. Tambahkan data hasil verifikasi.</td></tr></tbody>
-  </table></div>
-</section>
-
-
-<section class="panel" id="audit-section" style="margin-top:14px">
-  <div class="sectionhead"><div><h2>Audit Intelligence — riwayat aktivitas</h2><p>Jejak aktivitas dasar yang tersimpan pada browser/perangkat ini. Bukan audit trail server dan tidak dapat membuktikan identitas operator.</p></div><span class="tag">Lokal</span></div>
-  <div class="tablewrap"><table class="audit-table"><thead><tr><th>Waktu</th><th>Aktivitas</th><th>ID bidang</th><th>Keterangan</th></tr></thead><tbody id="auditRows"><tr><td colspan="4" class="empty">Belum ada aktivitas.</td></tr></tbody></table></div>
-  <div class="actions"><button type="button" id="exportAudit">Ekspor riwayat aktivitas CSV</button></div>
-</section>
-<section class="grid2" id="governance" style="margin-top:14px">
-  <div class="panel">
-    <h2>Data governance & verifikasi</h2>
-    <div class="item">Identitas bidang <b style="float:right">Wajib</b><div class="muted">ID unik dan lokasi yang dapat ditelusuri.</div></div>
-    <div class="item">Bukti legalitas <b style="float:right">Wajib</b><div class="muted">Sertifikat, akta hibah, berita acara, atau dokumen perolehan.</div></div>
-    <div class="item">Geometri spasial <b style="float:right">Belum tersedia</b><div class="muted">Koordinat, sistem referensi, sumber survei, dan tanggal digitasi.</div></div>
-    <div class="item">Audit perubahan <b style="float:right">Lokal</b><div class="muted">Riwayat dasar pada prototipe; belum menjadi audit trail server.</div></div>
-  </div>
-  <div class="panel">
-    <h2>Roadmap implementasi</h2>
-    <ol>
-      <li>Inventarisasi dokumen aset dan pemilik/penguasaan.</li>
-      <li>Georeferensi peta sumber dengan titik kontrol lapangan.</li>
-      <li>Digitasi batas bidang dan validasi topologi.</li>
-      <li>Integrasi PostGIS untuk peta bidang yang terukur.</li>
-      <li>Integrasi akun, persetujuan, dan audit trail.</li>
-      <li>Analitik luas, penggunaan, risiko, dan prioritas pengembangan.</li>
-    </ol>
-  </div>
-</section>
-<div class="muted" style="margin-top:16px">Sumber peta: gambar referensi pada Prototipe 0.4 yang disimpan di dalam HTML. Dashboard ini merupakan prototipe administrasi dan visualisasi, bukan bukti hak atas tanah atau peta ukur resmi.</div>
 
 </main>
+</section>
+</div>
+<div class="modalback" id="parcelModal"><div class="modal"><div class="modalhead"><h3 id="parcelModalTitle">Daftarkan bidang tanah</h3><button class="btn" onclick="closeModal('parcelModal')">✕</button></div><div class="modalbody"><form id="parcelForm" class="formgrid">
+ <div class="field"><label>ID bidang *</label><input name="id" required placeholder="Contoh: UINIB-TNH-0001"></div>
+ <div class="field"><label>Nama bidang *</label><input name="name" required placeholder="Nama atau deskripsi bidang"></div>
+ <div class="field"><label>Kampus / lokasi *</label><input name="location" required placeholder="Nama kampus atau alamat lokasi"></div>
+ <div class="field"><label>Asal perolehan</label><select name="acquisition"><option value="">Pilih</option><option>Pembelian</option><option>Hibah</option><option>Wakaf</option><option>Penyerahan pemerintah</option><option>Lainnya</option></select></div>
+ <div class="field"><label>Luas tercatat (m²)</label><input name="area" type="number" min="0" step="0.01" placeholder="Hanya dari dokumen/survei"></div>
+ <div class="field"><label>Status verifikasi</label><select name="status"><option>Belum diverifikasi</option><option>Terverifikasi</option><option>Perlu tindak lanjut</option></select></div>
+ <div class="field"><label>Referensi dokumen</label><input name="documentRef" placeholder="Nomor / kode arsip"></div>
+ <div class="field"><label>Sumber data</label><input name="source" placeholder="Sertifikat, akta, berita acara, survei…"></div>
+ <div class="field wide"><label>Catatan internal (jangan masukkan rahasia ke perangkat publik)</label><textarea name="notes" placeholder="Catatan verifikasi atau tindak lanjut"></textarea></div>
+ </form></div><div class="modalfoot"><button class="btn" onclick="closeModal('parcelModal')">Batal</button><button class="btn primary" onclick="saveParcel()">Simpan di browser</button></div></div></div>
+<div class="modalback" id="docModal"><div class="modal"><div class="modalhead"><h3>Indeks metadata dokumen</h3><button class="btn" onclick="closeModal('docModal')">✕</button></div><div class="modalbody"><form id="docForm" class="formgrid"><div class="field"><label>Kode referensi *</label><input name="ref" required placeholder="DOC-UINIB-0001"></div><div class="field"><label>Jenis dokumen</label><select name="type"><option>Sertifikat</option><option>Akta hibah</option><option>Berita acara</option><option>Surat ukur</option><option>Dokumen perolehan</option><option>Lainnya</option></select></div><div class="field"><label>ID bidang terkait</label><input name="parcelId" placeholder="ID bidang pada register"></div><div class="field"><label>Tanggal dokumen</label><input name="date" type="date"></div><div class="field"><label>Status verifikasi</label><select name="status"><option>Belum diverifikasi</option><option>Terverifikasi</option><option>Perlu tindak lanjut</option></select></div><div class="field"><label>Lokasi arsip privat</label><input name="storageRef" placeholder="ID arsip, bukan URL publik"></div></form></div><div class="modalfoot"><button class="btn" onclick="closeModal('docModal')">Batal</button><button class="btn primary" onclick="saveDocument()">Simpan metadata</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
 <script>
-let zoomScale=1;
-const mapImage=document.getElementById('mapimg');
-function zoom(f){zoomScale=Math.max(.4,Math.min(3,zoomScale*f));if(mapImage)mapImage.style.width=(100*zoomScale)+'%'}
-function resetZoom(){zoomScale=1;if(mapImage)mapImage.style.width='100%'}
-const STORAGE_KEY='uinib_land_registry_v04';
-const LEGACY_KEY='uinib_land_registry_v03';
-const AUDIT_KEY='uinib_land_audit_v04';
-let parcels=[],audit=[],editingId=null;
-try{parcels=JSON.parse(localStorage.getItem(STORAGE_KEY)||localStorage.getItem(LEGACY_KEY)||'[]');if(!Array.isArray(parcels))parcels=[];}catch(e){parcels=[];}
-try{audit=JSON.parse(localStorage.getItem(AUDIT_KEY)||'[]');if(!Array.isArray(audit))audit=[];}catch(e){audit=[];}
-const byId=id=>document.getElementById(id);
-const form=byId('landForm');
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function logEvent(action,id,detail){audit.unshift({at:new Date().toISOString(),action,id,detail});audit=audit.slice(0,500);try{localStorage.setItem(AUDIT_KEY,JSON.stringify(audit));}catch(e){}if(typeof renderAudit==='function')renderAudit();}
-function persist(action='update',id=''){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(parcels));localStorage.setItem('uinib_land_last_saved',new Date().toISOString());}catch(e){alert('Penyimpanan browser penuh atau tidak tersedia. Ekspor cadangan data Anda.');}logEvent(action,id,'Perubahan register lokal');renderRows();renderOverview();renderAudit();}
-function resetForm(){form.reset();editingId=null;byId('saveParcel').textContent='Simpan bidang';byId('cancelEdit').hidden=true;}
-function renderOverview(){
- const total=parcels.length,area=parcels.reduce((a,p)=>a+(Number(p.area)||0),0);
- const verified=parcels.filter(p=>p.verification==='Terverifikasi lengkap').length;
- const follow=parcels.filter(p=>p.status==='Sengketa'||p.status==='Dalam pemeriksaan'||p.verification==='Perlu tindak lanjut
+const STORE='uinib_ilms_21_local';
+let state=loadState(), maps={}, drawn={}, editId=null, selectedLayer=null;
+function loadState(){try{return JSON.parse(localStorage.getItem(STORE))||{parcels:[],docs:[],audit:[]}}catch(e){return{parcels:[],docs:[],audit:[]}}}
+function persist(){localStorage.setItem(STORE,JSON.stringify(state));refreshAll()}
+function log(action,object){state.audit.unshift({at:new Date().toISOString(),user:'Demo operator',action,object});state.audit=state.audit.slice(0,500);localStorage.setItem(STORE,JSON.stringify(state))}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));document.getElementById('crumb').textContent=document.querySelector('[data-page="'+p+'"]')?.textContent.trim()||p;document.getElementById('sidebar').classList.remove('open');if(p==='gis'||p==='overview'){setTimeout(()=>Object.values(maps).forEach(m=>m&&m.invalidateSize()),150)}}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.getElementById('mobilemenu').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
+function openParcel(id){editId=id||null;let f=document.getElementById('parcelForm');f.reset();document.getElementById('parcelModalTitle').textContent=id?'Edit bidang tanah':'Daftarkan bidang tanah';if(id){let p=state.parcels.find(x=>x.id===id);if(p)Object.keys(p).forEach(k=>{if(f.elements[k])f.elements[k].value=p[k]??''})}document.getElementById('parcelModal').classList.add('open')}
+function openDocument(){document.getElementById('docForm').reset();document.getElementById('docModal').classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function saveParcel(){let f=document.getElementById('parcelForm');if(!f.reportValidity())return;let d=Object.fromEntries(new FormData(f));d.area=d.area===''?null:Number(d.area);if(d.area!==null&&(!Number.isFinite(d.area)||d.area<0)){toast('Luas harus berupa angka non-negatif');return}if(!editId&&state.parcels.some(x=>x.id.toLowerCase()===d.id.toLowerCase())){toast('ID bidang sudah digunakan');return}if(editId){let old=state.parcels.find(x=>x.id===editId);if(d.id!==editId&&state.parcels.some(x=>x.id.toLowerCase()===d.id.toLowerCase())){toast('ID bidang sudah digunakan');return}Object.assign(old,d);log('Memperbarui bidang',d.id)}else{d.geometry=null;state.parcels.push(d);log('Menambahkan bidang',d.id)}localStorage.setItem(STORE,JSON.stringify(state));closeModal('parcelModal');refreshAll();runAssurance();toast('Data tersimpan pada browser ini')}
+function saveDocument(){let f=document.getElementById('docForm');if(!f.reportValidity())return;let d=Object.fromEntries(new FormData(f));if(state.docs.some(x=>x.ref.toLowerCase()===d.ref.toLowerCase())){toast('Kode dokumen sudah digunakan');return}state.docs.push(d);log('Mengindeks metadata dokumen',d.ref);localStorage.setItem(STORE,JSON.stringify(state));closeModal('docModal');refreshAll();toast('Metadata disimpan secara lokal')}
+function refreshAll(){renderKPIs();renderRegistry();renderDocs();renderAudit();renderActivity();renderAnalytics();renderAssistantOptions();renderMapLayers()}
+function renderKPIs(){let mapped=state.parcels.filter(p=>p.geometry).length;document.getElementById('kpi-parcels').textContent=state.parcels.length;document.getElementById('kpi-mapped').textContent=mapped;document.getElementById('kpi-docs').textContent=state.docs.length;document.getElementById('kpi-review').textContent=state.parcels.filter(p=>p.status!=='Terverifikasi').length}
+function badge(s){return '<span class="status '+(s==='Terverifikasi'?'':s==='Perlu tindak lanjut'?'restricted':'pending')+'">'+esc(s||'Belum diverifikasi')+'</span>'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderRegistry(){
+ let q=(document.getElementById('searchParcel')?.value||'').toLowerCase(),st=document.getElementById('filterStatus')?.value||'',loc=document.getElementById('filterCampus')?.value||'';
+ let rows=state.parcels.filter(p=>(!q||[p.id,p.name,p.location].join(' ').toLowerCase().includes(q))&&(!st||p.status===st)&&(!loc||p.location===loc));
+ document.getElementById('parcelRows').innerHTML=rows.map(p=>`<tr><td><b>${esc(p.id)}</b></td><td>${esc(p.name)}<br><small style="color:#819396">${esc(p.location)}</small></td><td>${esc(p.acquisition||'—')}</td><td>${p.area===null?'—':Number(p.area).toLocaleString('id-ID')}</td><td>${badge(p.status)}</td><td>${p.geometry?'Tersedia':'Belum ada'}</td><td><button class="btn" data-edit="${esc(p.id)}">Edit</button> <button class="btn danger" data-delete="${esc(p.id)}">Hapus</button></td></tr>`).join('');
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openParcel(b.dataset.edit));
+ document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteParcel(b.dataset.delete));
+ document.getElementById('emptyRegistry').style.display=rows.length?'none':'block';
+ let opts=[...new Set(state.parcels.map(p=>p.location).filter(Boolean))], current=document.getElementById('filterCampus').value;
+ document.getElementById('filterCampus').innerHTML='<option value="">Semua lokasi</option>'+opts.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
+ document.getElementById('filterCampus').value=opts.includes(current)?current:'';
+}
+function deleteParcel(id){if(!confirm('Hapus catatan bidang '+id+' dari browser ini?'))return;state.parcels=state.parcels.filter(p=>p.id!==id);log('Menghapus bidang',id);localStorage.setItem(STORE,JSON.stringify(state));refreshAll()}
+function renderDocs(){document.getElementById('docRows').innerHTML=state.docs.map(d=>'<tr><td><b>'+esc(d.ref)+'</b></td><td>'+esc(d.type)+'</td><td>'+esc(d.parcelId||'—')+'</td><td>'+esc(d.date||'—')+'</td><td>'+badge(d.status)+'</td></tr>').join('');document.getElementById('emptyDocs').style.display=state.docs.length?'none':'block'}
+function renderAudit(){document.getElementById('auditRows').innerHTML=state.audit.map(a=>'<tr><td>'+new Date(a.at).toLocaleString('id-ID')+'</td><td>'+esc(a.user)+'</td><td>'+esc(a.action)+'</td><td>'+esc(a.object)+'</td></tr>').join('');document.getElementById('emptyAudit').style.display=state.audit.length?'none':'block'}
+function renderActivity(){let a=state.audit.slice(0,5);document.getElementById('recentActivity').innerHTML=a.length?'<div class="timeline">'+a.map(x=>'<div class="event"><b>'+esc(x.action)+' · '+esc(x.object)+'</b><small>'+new Date(x.at).toLocaleString('id-ID')+'</small></div>').join('')+'</div>':'<div class="empty"><b>Belum ada aktivitas</b>Aktivitas akan tercatat setelah data dimasukkan di browser ini.</div>'}
+function renderAnalytics(){let statuses=['Terverifikasi','Belum diverifikasi','Perlu tindak lanjut'],max=Math.max(1,state.parcels.length);document.getElementById('statusChart').innerHTML=state.parcels.length?statuses.map(s=>{let n=state.parcels.filter(p=>p.status===s).length;return '<div class="barrow"><span>'+s+'</span><div class="bar"><i style="width:'+(n/max*100)+'%"></i></div><b>'+n+'</b></div>'}).join(''):'<div class="empty">Belum ada data untuk dianalisis.</div>';let area=state.parcels.reduce((a,p)=>a+(Number(p.area)||0),0);document.getElementById('totalArea').textContent=area.toLocaleString('id-ID',{maximumFractionDigits:2})+' m²';let fields=['Nama bidang','Lokasi','Asal perolehan','Luas','Sumber data','Status'];document.getElementById('completeness').innerHTML=fields.map((f,i)=>{let keys=['name','location','acquisition','area','source','status'],n=state.parcels.filter(p=>p[keys[i]]!==''&&p[keys[i]]!==null&&p[keys[i]]!==undefined).length,pc=state.parcels.length?n/state.parcels.length*100:0;return '<div class="barrow"><span>'+f+'</span><div class="bar"><i style="width:'+pc+'%"></i></div><b>'+Math.round(pc)+'%</b></div>'}).join('')||'Belum ada data'}
+function renderAssistantOptions(){let s=document.getElementById('assistantParcel');if(!s)return;s.innerHTML='<option value="">Pilih bidang</option>'+state.parcels.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.id+' · '+p.name)+'</option>').join('')}
+function runAssistant(){let id=document.getElementById('assistantParcel').value,p=state.parcels.find(x=>x.id===id),box=document.getElementById('assistantResult');if(!p){box.innerHTML='<div class="notice">Pilih satu bidang terlebih dahulu.</div>';return}let checks=[['Nama bidang',!!p.name],['Lokasi',!!p.location],['Asal perolehan',!!p.acquisition],['Luas tercatat',p.area!==null&&p.area!==''&&Number(p.area)>=0],['Sumber data',!!p.source],['Geometri',!!p.geometry],['Status terverifikasi',p.status==='Terverifikasi']];box.innerHTML='<b>Hasil pemeriksaan kelengkapan: '+checks.filter(x=>x[1]).length+'/'+checks.length+'</b><ul>'+checks.map(x=>'<li style="margin:6px 0;color:'+(x[1]?'#24765e':'#a35b31')+'">'+(x[1]?'✓':'!')+' '+x[0]+'</li>').join('')+'</ul><small style="color:#819396">Ini pemeriksaan kelengkapan administratif sederhana, bukan penilaian legal atau keputusan hukum.</small>'}
+function initMap(id,overview=false){if(!window.L){document.getElementById('mapStatus')&&(document.getElementById('mapStatus').textContent='Pustaka peta gagal dimuat. Periksa koneksi internet.');return}let map=L.map(id,{zoomControl:true,scrollWheelZoom:!overview}).setView([-0.90,100.36],overview?11:12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);let group=new L.FeatureGroup().addTo(map);maps[id]=map;drawn[id]=group;if(!overview){let ctl=new L.Control.Draw({draw:{polyline:false,circle:false,circlemarker:false,marker:true,polygon:{allowIntersection:false,showArea:true},rectangle:true},edit:{featureGroup:group}});map.addControl(ctl);map.on(L.Draw.Event.CREATED,e=>{let layer=e.layer,geometry=layer.toGeoJSON().geometry;let idp=prompt('Masukkan ID bidang untuk geometri ini:');if(!idp)return;let p=state.parcels.find(x=>x.id===idp);if(!p){toast('ID belum terdaftar. Daftarkan bidang terlebih dahulu.');return}p.geometry=geometry;log('Menambahkan geometri',idp);localStorage.setItem(STORE,JSON.stringify(state));addLayerForParcel(idp,layer);refreshAll();toast('Geometri tersimpan lokal untuk '+idp)});map.on(L.Draw.Event.EDITED,e=>{e.layers.eachLayer(l=>{let idp=l.feature?.properties?.parcel_id;if(idp){let p=state.parcels.find(x=>x.id===idp);if(p)p.geometry=l.toGeoJSON().geometry}});localStorage.setItem(STORE,JSON.stringify(state));log('Mengedit geometri','GIS workspace');refreshAll()});map.on(L.Draw.Event.DELETED,e=>{e.layers.eachLayer(l=>{let idp=l.feature?.properties?.parcel_id;if(idp){let p=state.parcels.find(x=>x.id===idp);if(p)p.geometry=null}});localStorage.setItem(STORE,JSON.stringify(state));log('Menghapus geometri','GIS workspace');refreshAll()})}renderMapLayers();return map}
+function addLayerForParcel(idp,layer){layer.feature=layer.feature||{type:'Feature',properties:{}};layer.feature.properties.parcel_id=idp;layer.bindPopup('<b>'+esc(idp)+'</b>');drawn.mainMap?.addLayer(layer)}
+function renderMapLayers(){Object.keys(drawn).forEach(k=>{let g=drawn[k];if(!g)return;g.clearLayers();state.parcels.filter(p=>p.geometry).forEach(p=>{let l=L.geoJSON({type:'Feature',properties:{parcel_id:p.id},geometry:p.geometry},{style:{color:p.status==='Terverifikasi'?'#168b79':p.status==='Perlu tindak lanjut'?'#b94b45':'#d6a64a',weight:3,fillOpacity:.18}});l.eachLayer(x=>{x.feature.properties.parcel_id=p.id;x.bindPopup('<b>'+esc(p.id)+'</b><br>'+esc(p.name)+'<br>'+esc(p.location));g.addLayer(x)})})});let n=state.parcels.filter(p=>p.geometry).length;let s=document.getElementById('mapStatus');if(s)s.textContent=n+' geometri tersimpan pada browser ini'}
+function locatePadang(){maps.mainMap?.setView([-0.90,100.36],12)}
+function fitAll(){let layers=[];Object.values(drawn).forEach(g=>g.eachLayer(l=>layers.push(l)));if(layers.length){let fg=L.featureGroup(layers);maps.mainMap.fitBounds(fg.getBounds().pad(.15))}else locatePadang()}
+function clearSelection(){selectedLayer=null;toast('Pilihan peta direset')}
+function exportGeoJSON(){let features=state.parcels.filter(p=>p.geometry).map(p=>({type:'Feature',properties:{parcel_id:p.id,name:p.name,location:p.location,status:p.status,area_recorded_m2:p.area},geometry:p.geometry}));download('uinib-ilms-parcels.geojson',JSON.stringify({type:'FeatureCollection',features},null,2),'application/geo+json')}
+document.getElementById('geoFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let g=JSON.parse(await f.text());if(g.type!=='FeatureCollection')throw Error('File harus berupa GeoJSON FeatureCollection');let count=0;g.features.forEach(ft=>{let idp=ft.properties?.parcel_id||ft.properties?.id;let p=state.parcels.find(x=>x.id===idp);if(p&&ft.geometry){p.geometry=ft.geometry;count++}});log('Impor GeoJSON',f.name);localStorage.setItem(STORE,JSON.stringify(state));refreshAll();toast(count+' geometri diperbarui; hanya ID bidang yang cocok')}catch(err){toast('GeoJSON gagal dibaca: '+err.message)}e.target.value=''});
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function exportCSV(){let cols=['id','name','location','acquisition','area','status','documentRef','source'];let csv=[cols.join(','),...state.parcels.map(p=>cols.map(k=>'"'+String(p[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');download('uinib-ilms-register.csv','\ufeff'+csv,'text/csv;charset=utf-8')}
+function exportBackup(){download('uinib-ilms-backup.json',JSON.stringify({schema:'UINIB-ILMS-2.2-local-backup',version:'2.3.0',exported_at:new Date().toISOString(),...state},null,2),'application/json')}
+
+document.getElementById('backupFile').addEventListener('change',async e=>{
+ const f=e.target.files[0]; if(!f)return;
+ try{
+  const b=JSON.parse(await f.text());
+  if(!b || !['UINIB-ILMS-2.0-local-backup','UINIB-ILMS-2.2-local-backup'].includes(b.schema))
+   throw Error('Format backup tidak dikenali.');
+  if(!Array.isArray(b.parcels)||!Array.isArray(b.docs)||!Array.isArray(b.audit))
+   throw Error('Struktur backup tidak lengkap.');
+  const ids=new Set();
+  for(const p of b.parcels){
+   if(!p || typeof p.id!=='string' || !p.id.trim()) throw Error('Ada bidang tanpa ID yang valid.');
+   const k=p.id.trim().toLowerCase();
+   if(ids.has(k)) throw Error('Backup memiliki ID bidang duplikat: '+p.id);
+   ids.add(k);
+   if(p.area!==null && p.area!=='' && (!Number.isFinite(Number(p.area))||Number(p.area)<0))
+    throw Error('Nilai luas tidak valid pada bidang '+p.id+'.');
+   if(p.geometry && !['Point','MultiPoint','LineString','MultiLineString','Polygon','MultiPolygon','GeometryCollection'].includes(p.geometry.type))
+    throw Error('Tipe geometri tidak dikenali pada bidang '+p.id+'.');
+  }
+  const summary=`${b.parcels.length} bidang, ${b.docs.length} metadata dokumen, ${b.audit.length} catatan aktivitas`;
+  if(!confirm('Pulihkan backup '+f.name+'?\\nIsi: '+summary+'\\n\\nData lokal browser saat ini akan diganti. Unduh backup kondisi sekarang terlebih dahulu bila diperlukan.')) return;
+  state={parcels:b.parcels,docs:b.docs,audit:b.audit};
+  localStorage.setItem(STORE,JSON.stringify(state));
+  refreshAll();
+  log('Pemulihan backup lokal',f.name+' · '+summary);
+  localStorage.setItem(STORE,JSON.stringify(state));
+  toast('Pemulihan selesai. Data tetap tersimpan lokal pada browser ini.');
+ }catch(err){toast('Pemulihan dibatalkan: '+err.message)}
+ finally{e.target.value=''}
+});
+
+function exportAudit(){download('uinib-ilms-local-audit.json',JSON.stringify(state.audit,null,2),'application/json')}
+function clearAudit(){if(!confirm('Hapus seluruh log aktivitas lokal?'))return;state.audit=[];localStorage.setItem(STORE,JSON.stringify(state));refreshAll()}
+function refreshAllAndLog(){refreshAll();log('Refresh sistem','Workspace')}
+function refreshAll(){renderKPIs();renderRegistry();renderDocs();renderAudit();renderActivity();renderAnalytics();renderAssistantOptions();renderMapLayers()}
+document.getElementById('searchParcel').addEventListener('input',renderRegistry);document.getElementById('filterStatus').addEventListener('change',renderRegistry);document.getElementById('filterCampus').addEventListener('change',renderRegistry);
+
+function runIntegrityCheck(){
+ const ids=new Set(), dup=[], missing=[], badArea=[], missingGeom=[];
+ state.parcels.forEach(p=>{
+  if(ids.has(String(p.id).toLowerCase()))dup.push(p.id); ids.add(String(p.id).toLowerCase());
+  if(!p.name||!p.location)missing.push(p.id);
+  if(p.area!==null&&p.area!==''&&(!Number.isFinite(Number(p.area))||Number(p.area)<0))badArea.push(p.id);
+  if(!p.geometry)missingGeom.push(p.id);
+ });
+ const issues=dup.length+missing.length+badArea.length;
+ const badge=document.getElementById('integrityBadge');
+ badge.textContent=issues?'Perlu perhatian':'Pemeriksaan selesai';
+ badge.className='pill '+(issues?'demo':'');
+ document.getElementById('integritySummary').textContent=
+ `Bidang: ${state.parcels.length} · ID duplikat: ${dup.length} · Atribut wajib kosong: ${missing.length} · Luas tidak valid: ${badArea.length} · Belum memiliki geometri: ${missingGeom.length}. Pemeriksaan ini bersifat administratif dan tidak memvalidasi status hukum atau akurasi survei.`;
+ log('Menjalankan pemeriksaan integritas',`${issues} isu administratif`);
+ localStorage.setItem(STORE,JSON.stringify(state));renderAudit();renderActivity();
+}
+function parseCSVLine(line){
+ let out=[],v='',q=false;
+ for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&q&&line[i+1]==='"'){v+='"';i++}else if(c==='"'){q=!q}else if(c===','&&!q){out.push(v);v=''}else v+=c}
+ out.push(v);return out;
+}
+document.getElementById('csvFile').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const txt=(await f.text()).replace(/^\uFEFF/,'');
+  const lines=txt.split(/\r?\n/).filter(x=>x.trim());
+  if(lines.length<2)throw Error('CSV tidak berisi baris data');
+  const headers=parseCSVLine(lines[0]).map(x=>x.trim().toLowerCase());
+  const required=['id','name','location'];
+  if(required.some(x=>!headers.includes(x)))throw Error('Kolom wajib: id, name, location');
+  const staged=[], seen=new Set(); let skipped=0, duplicates=0;
+  for(const line of lines.slice(1)){
+   const vals=parseCSVLine(line);
+   if(vals.length!==headers.length){skipped++;continue}
+   const row=Object.fromEntries(headers.map((h,i)=>[h,(vals[i]||'').trim()]));
+   if(!row.id||!row.name||!row.location){skipped++;continue}
+   const area=row.area===''||row.area===undefined?null:Number(row.area);
+   if(area!==null&&(!Number.isFinite(area)||area<0)){skipped++;continue}
+   const key=row.id.toLowerCase();
+   if(seen.has(key)){duplicates++;skipped++;continue}
+   seen.add(key);
+   staged.push({id:row.id,name:row.name,location:row.location,acquisition:row.acquisition||'',area,
+    status:row.status||'Belum diverifikasi',documentRef:row.documentref||'',source:row.source||'',
+    notes:row.notes||'',geometry:null});
+  }
+  const existing=new Set(state.parcels.map(p=>p.id.toLowerCase()));
+  const updates=staged.filter(p=>existing.has(p.id.toLowerCase())).length;
+  const inserts=staged.length-updates;
+  const report=`File: ${f.name}\\nBaris valid: ${staged.length}\\nBidang baru: ${inserts}\\nCatatan diperbarui: ${updates}\\nBaris dilewati: ${skipped}\\nID ganda di file: ${duplicates}\\n\\nLanjutkan impor?`;
+  if(!staged.length)throw Error('Tidak ada baris valid untuk diimpor.');
+  if(!confirm(report))return;
+  let added=0,updated=0;
+  for(const d of staged){
+   const old=state.parcels.find(x=>x.id.toLowerCase()===d.id.toLowerCase());
+   if(old){Object.assign(old,d,{geometry:old.geometry||null});updated++}
+   else{state.parcels.push(d);added++}
+  }
+  log('Impor register CSV',`${f.name}: ${added} baru, ${updated} diperbarui, ${skipped} dilewati`);
+  localStorage.setItem(STORE,JSON.stringify(state));refreshAll();
+  toast(`Impor selesai: ${added} baru · ${updated} diperbarui · ${skipped} dilewati`);
+ }catch(err){toast('Impor CSV gagal: '+err.message)}finally{e.target.value=''}
+});
+
+
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function runAssurance(){
+ const rows=Array.isArray(state.parcels)?state.parcels:[];
+ const total=rows.length;
+ const hasSource=rows.filter(p=>String(p.source||p.documentRef||'').trim()).length;
+ const review=rows.filter(p=>!String(p.status||'').toLowerCase().includes('verif')).length;
+ const required=['id','name','location'];
+ const complete=rows.filter(p=>required.every(k=>String(p[k]||'').trim()) &&
+   String(p.source||p.documentRef||'').trim() && p.area!==null && p.area!=='' &&
+   Number.isFinite(Number(p.area)) && Number(p.area)>=0).length;
+ const pct=total?Math.round(complete/total*100):0;
+ const findings=[];
+ rows.forEach(p=>{
+  const missing=[];
+  if(!String(p.name||'').trim())missing.push('nama');
+  if(!String(p.location||'').trim())missing.push('lokasi');
+  if(!String(p.source||p.documentRef||'').trim())missing.push('referensi sumber');
+  if(p.area===null||p.area===''||!Number.isFinite(Number(p.area))||Number(p.area)<0)missing.push('luas');
+  if(!String(p.status||'').trim())missing.push('status verifikasi');
+  if(missing.length)findings.push(`<li><b>${escapeHtml(p.id||'Tanpa ID')}</b>: ${missing.join(', ')}</li>`);
+ });
+ document.getElementById('assTotal').textContent=total;
+ document.getElementById('assSource').textContent=hasSource;
+ document.getElementById('assReview').textContent=review;
+ document.getElementById('assComplete').textContent=pct+'%';
+ const target=document.getElementById('assuranceFindings');
+ target.innerHTML=findings.length?`<p>${findings.length} bidang memiliki metadata yang perlu dilengkapi:</p><ul>${findings.slice(0,100).join('')}</ul>${findings.length>100?'<p>Menampilkan 100 temuan pertama.</p>':''}`:'<p>Tidak ditemukan kekurangan pada atribut pemeriksaan dasar. Hasil ini bukan sertifikasi hukum atau survei.</p>';
+}
+
+function init(){refreshAll();initMap('overviewMap',true);initMap('mainMap',false);document.getElementById('mapStatus').textContent='Peta dasar siap; '+state.parcels.filter(p=>p.geometry).length+' geometri lokal';}
+window.addEventListener('load',init);
+</script>
+</body></html>
