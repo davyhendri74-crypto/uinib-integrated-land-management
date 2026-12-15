@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102d35">
-<title>UINIB-ILMS 2.3 | Data Governance & Resilience</title>
+<title>UINIB-ILMS 2.9 | Evidence Graph & Spatial Risk Intelligence</title>
 <link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://{s}.tile.openstreetmap.org">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
@@ -28,7 +28,7 @@
 <body>
 <div class="shell">
 <aside class="sidebar" id="sidebar">
- <div class="brand"><div class="brandmark">U</div><div><b>UINIB · ILMS</b><small>Land Intelligence 2.2</small></div></div>
+ <div class="brand"><div class="brandmark">U</div><div><b>UINIB · ILMS</b><small>Standalone Intelligence 2.8</small></div></div>
  <div class="navlabel">Workspace</div>
  <nav class="nav" id="nav">
   <button class="active" data-page="overview"><span class="ico">▦</span>Executive Overview</button>
@@ -42,14 +42,15 @@
  <div class="navlabel">Administration</div>
  <nav class="nav">
   <button data-page="settings"><span class="ico">⚙</span>System Readiness</button>
+  <button data-page="intelligence"><span class="ico">⌘</span>Topology & Evidence</button>
  </nav>
  <div class="sidefoot"><b>Institution-wide coverage</b><br>Seluruh kampus, tanah hibah di luar kampus, dan aset tanah UIN Imam Bonjol Padang.</div>
 </aside>
 <section class="main">
- <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="btn mobilemenu" id="mobilemenu">☰</button><div class="crumb">UINIB / <b id="crumb">Executive Overview</b></div></div><div class="topactions"><span class="pill demo">PREVIEW · DATA BELUM TERHUBUNG</span><span class="pill">Mode publik terbatas</span><div class="avatar">U</div></div></header>
+ <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="btn mobilemenu" id="mobilemenu">☰</button><div class="crumb">UINIB / <b id="crumb">Executive Overview</b></div></div><div class="topactions"><span class="pill demo">STANDALONE · LOCAL-FIRST</span><span class="pill">Mode lokal · tanpa cloud</span><div class="avatar">U</div></div></header>
  <main class="content">
   <section class="page active" id="page-overview">
-   <div class="heading"><div><div class="eyebrow">Institutional Land Intelligence</div><h1>Executive Overview</h1><p>Pusat kendali aset tanah universitas: inventaris, spasial, legalitas, risiko, dan tata kelola dalam satu ruang kerja.</p></div><div class="actions"><button class="btn" onclick="exportBackup()">⇩ Backup data</button><button class="btn primary" onclick="openParcel()">＋ Daftarkan bidang</button></div></div>
+   <div class="heading"><div><div class="eyebrow">Institutional Land Intelligence</div><h1>Executive Overview</h1><p>Pusat kendali aset tanah universitas yang dapat dijalankan mandiri: inventaris, spasial, legalitas, risiko, dan tata kelola tanpa backend cloud.</p></div><div class="actions"><button class="btn" onclick="exportBackup()">⇩ Backup data</button><button class="btn primary" onclick="openParcel()">＋ Daftarkan bidang</button></div></div>
    <div class="notice"><b>Mode demonstrasi:</b> angka aset belum ditampilkan karena data resmi UINIB belum dihubungkan. Jangan gunakan tampilan ini sebagai laporan jumlah, luas, nilai, atau status kepemilikan aset.</div>
    <div class="card" style="padding:13px 16px;margin-bottom:15px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><b style="font-size:12px">Data Quality & Integrity Monitor</b><div style="font-size:10px;color:#718487">Pemeriksaan otomatis pada kelengkapan atribut, ID ganda, geometri, dan konsistensi luas.</div></div><div style="display:flex;gap:8px;align-items:center"><span class="pill" id="integrityBadge">Menunggu pemeriksaan</span><button class="btn" onclick="runIntegrityCheck()">Jalankan pemeriksaan</button></div><div id="integritySummary" style="width:100%;font-size:11px;color:#647b80"></div></div>
    <div class="grid kpis">
@@ -68,7 +69,7 @@
    <div class="heading"><div><div class="eyebrow">Spatial command centre</div><h1>GIS & Digital Twin</h1><p>Pemetaan bidang, pengukuran geometri, dan pertukaran data spasial. Gunakan batas yang berasal dari survei atau dokumen resmi.</p></div><div class="actions"><button class="btn" onclick="exportGeoJSON()">⇩ GeoJSON</button><button class="btn primary" onclick="document.getElementById('geoFile').click()">＋ Impor GeoJSON</button><input id="geoFile" type="file" accept=".geojson,.json,application/geo+json,application/json" hidden></div></div>
    <div class="notice"><b>Catatan akurasi:</b> peta dasar hanya untuk orientasi. Titik awal peta bukan lokasi bidang resmi. Digitasi di layar tidak menggantikan pengukuran kadastral atau verifikasi BPN.</div>
    <div class="card"><div class="cardhead"><h3>Interactive parcel workspace</h3><div class="maptools"><button class="btn" onclick="locatePadang()">Ke Padang</button><button class="btn" onclick="fitAll()">Tampilkan semua bidang</button><button class="btn" onclick="clearSelection()">Reset pilihan</button></div></div><div id="mainMap" class="mapbox"></div><div class="legend"><span><i class="dot" style="background:#168b79"></i>Terverifikasi</span><span><i class="dot" style="background:#d6a64a"></i>Belum diverifikasi</span><span><i class="dot" style="background:#b94b45"></i>Perlu tindak lanjut</span><span class="mapstatus" id="mapStatus">Menyiapkan peta…</span></div></div>
-   <p class="footnote">Peta dasar OpenStreetMap memerlukan koneksi internet. Geometri pada prototipe ini tersimpan di localStorage browser, belum di PostGIS.</p>
+   <p class="footnote">Aplikasi dan data berjalan lokal. Basemap OpenStreetMap serta pustaka peta memerlukan internet; tanpa internet, register dan backup tetap berfungsi tetapi peta dasar/drawing mungkin tidak tersedia. Geometri tersimpan di browser, bukan PostGIS.</p>
   </section>
   <section class="page" id="page-registry">
    <div class="heading"><div><div class="eyebrow">Institutional asset register</div><h1>Land Registry</h1><p>Register induk bidang tanah lintas lokasi dengan identitas, asal perolehan, penggunaan, verifikasi, dan referensi spasial.</p></div><div class="actions"><button class="btn" onclick="exportCSV()">⇩ Ekspor CSV</button><button class="btn" onclick="document.getElementById('csvFile').click()">⇧ Impor CSV</button><input id="csvFile" type="file" accept=".csv,text/csv" hidden><button class="btn primary" onclick="openParcel()">＋ Tambah bidang</button></div></div>
@@ -94,6 +95,33 @@
    <div class="heading"><div><div class="eyebrow">Decision support workspace</div><h1>Intelligence Desk</h1><p>Asisten panduan berbasis aturan sederhana untuk membantu menyiapkan pemeriksaan register. Belum terhubung ke model AI atau dokumen institusi.</p></div></div>
    <div class="grid split"><div class="card"><div class="cardhead"><h3>Asset readiness checker</h3></div><div class="cardbody"><p style="color:var(--muted);font-size:12px">Pilih bidang untuk memeriksa atribut yang masih kosong atau status yang membutuhkan tindak lanjut.</p><div class="field"><label>Bidang tanah</label><select id="assistantParcel"><option value="">Pilih bidang</option></select></div><button class="btn primary" style="margin-top:12px" onclick="runAssistant()">Jalankan pemeriksaan</button><div id="assistantResult" style="margin-top:16px"></div></div></div><div class="card"><div class="cardhead"><h3>Prinsip penggunaan</h3></div><div class="cardbody"><div class="event"><b>Evidence first</b><small>Setiap klaim legalitas harus merujuk dokumen yang dapat diverifikasi.</small></div><div class="event"><b>Spatial integrity</b><small>Koordinat dan luas harus berasal dari sumber ukur yang jelas.</small></div><div class="event"><b>Least privilege</b><small>Pengguna hanya boleh melihat dan mengubah data sesuai kewenangannya.</small></div><div class="event"><b>Human approval</b><small>AI hanya membantu analisis, bukan menetapkan status hukum.</small></div></div></div></div>
   </section>
+  <section class="page" id="page-intelligence">
+   <div class="heading"><div><div class="eyebrow">Spatial topology & evidence graph</div><h1>Topology & Evidence Intelligence</h1><p>Pemeriksaan relasi antarbidang dan hubungan dokumen dengan register. Hasilnya berupa kandidat pemeriksaan, bukan penetapan batas atau status hukum.</p></div><div class="actions"><button class="btn primary" onclick="runAdvancedIntelligence()">Jalankan analisis</button><button class="btn" onclick="exportAdvancedIntelligence()">Ekspor laporan</button></div></div>
+   <div class="notice"><b>Batas interpretasi:</b> overlap berbasis bounding box hanya penyaringan awal. Hasil harus diperiksa pada geometri asli, CRS, skala, metadata survei, dan dokumen resmi. Tidak ada keputusan kadastral atau legal otomatis.</div>
+   
+<div class="card" style="margin-bottom:16px">
+ <div class="cardhead"><h3>Evidence Graph & Parcel Traceability</h3><span class="pill">Relasi lokal · human review</span></div>
+ <div class="cardbody">
+  <p class="muted">Telusuri setiap bidang ke metadata dokumen, sumber geometri, status verifikasi, dan catatan aktivitas yang tersedia. Sistem tidak membuka atau menyimpan isi dokumen rahasia.</p>
+  <div class="actions" style="align-items:end">
+   <div class="field" style="min-width:260px;flex:1"><label for="evidenceParcelSelect">Pilih bidang</label><select id="evidenceParcelSelect" onchange="renderParcelEvidenceTrace()"><option value="">Pilih bidang terdaftar</option></select></div>
+   <button class="btn primary" onclick="runEvidenceGraph()">Bangun Evidence Graph</button>
+   <button class="btn" onclick="exportEvidenceGraph()">Ekspor JSON/CSV</button>
+  </div>
+  <div class="grid kpis" style="margin-top:14px">
+   <div class="card kpi"><div class="label">Bidang dengan dokumen</div><div class="value" id="egLinked">—</div></div>
+   <div class="card kpi"><div class="label">Dokumen orphan</div><div class="value" id="egOrphan">—</div></div>
+   <div class="card kpi"><div class="label">Referensi duplikat</div><div class="value" id="egDuplicate">—</div></div>
+   <div class="card kpi"><div class="label">Metadata lengkap</div><div class="value" id="egComplete">—</div></div>
+  </div>
+  <div id="evidenceGraphResults" class="empty">Jalankan Evidence Graph untuk membangun relasi dari register dan indeks dokumen lokal.</div>
+  <div id="parcelEvidenceTrace" style="margin-top:12px"></div>
+ </div>
+</div>
+<div class="grid kpis"><div class="card kpi"><div class="label">Kandidat pasangan spasial</div><div class="value" id="topoPairs">—</div><div class="sub">Bounding-box intersection</div></div><div class="card kpi"><div class="label">Dokumen tanpa bidang</div><div class="value" id="orphanDocs">—</div><div class="sub">Referensi bidang tidak cocok</div></div><div class="card kpi"><div class="label">Bidang tanpa dokumen terhubung</div><div class="value" id="unlinkedParcels">—</div><div class="sub">Relasi metadata belum ditemukan</div></div><div class="card kpi"><div class="label">Kelengkapan bukti</div><div class="value" id="evidenceScore">—</div><div class="sub">Indikator metadata, bukan legal opinion</div></div></div>
+   <div class="grid split"><div class="card"><div class="cardhead"><h3>Kandidat relasi spasial</h3></div><div class="cardbody"><div class="actions" style="margin-bottom:10px"><button class="btn primary" onclick="runPolygonTopologyUI()">Jalankan Polygon Topology</button><button class="btn" onclick="exportPolygonTopology()">Ekspor laporan topology</button></div><div class="muted" id="polygonTopoSummary">Mesin memeriksa Polygon/MultiPolygon GeoJSON, bukan sekadar bounding box.</div><div id="polygonTopoResults" style="margin-top:10px"></div></div><div class="cardbody" id="topologyResults"><div class="empty">Jalankan analisis untuk memeriksa bidang.</div></div></div><div class="card"><div class="cardhead"><h3>Evidence graph checks</h3></div><div class="cardbody" id="evidenceResults"><div class="empty">Jalankan analisis untuk memeriksa relasi dokumen.</div></div></div></div>
+   <div class="card" style="margin-top:16px"><div class="cardhead"><h3>Prioritas tindak lanjut</h3><span class="pill">Dihitung dari data lokal</span></div><div class="cardbody" id="priorityResults"><div class="empty">Belum ada hasil.</div></div></div>
+  </section>
   <section class="page" id="page-settings">
    <div class="heading"><div><div class="eyebrow">Production readiness</div><h1>System Readiness</h1><p>Panel transparansi kemampuan yang sudah tersedia pada prototipe dan komponen yang masih membutuhkan layanan institusi.</p></div></div>
    <div class="grid modulegrid">
@@ -108,25 +136,37 @@
     <div class="card module"><div class="mi">🔐</div><h3>Security assurance</h3><p>Threat modelling, RLS, penetration test, dan audit keamanan.</p><span class="tag">REQUIRES IMPLEMENTATION</span></div>
    </div>
    <div class="card" style="margin-top:16px">
-    <div class="cardhead"><h3>Data resilience & controlled recovery</h3><span class="pill">Local prototype</span></div>
+    <div class="cardhead"><h3>Local data resilience & encrypted recovery</h3><span class="pill">Local prototype</span></div>
     <div class="cardbody">
      <p style="font-size:12px;color:var(--muted)">Buat cadangan seluruh register, metadata dokumen, geometri, dan log lokal. Pemulihan akan mengganti data lokal pada browser ini setelah konfirmasi.</p>
      <div class="actions">
-      <button class="btn primary" onclick="exportBackup()">⇩ Unduh backup lengkap</button>
+      <button class="btn primary" onclick="exportBackup()">⇩ Backup JSON</button>
+      <button class="btn gold" onclick="exportEncryptedBackup()">🔐 Backup terenkripsi</button>
+      <button class="btn" onclick="document.getElementById('encryptedBackupFile').click()">🔓 Pulihkan terenkripsi</button>
+      <input id="encryptedBackupFile" type="file" accept=".uilms,.json,application/json" hidden>
       <button class="btn" onclick="document.getElementById('backupFile').click()">⇧ Pulihkan dari backup</button>
       <input id="backupFile" type="file" accept=".json,application/json" hidden>
      </div>
-     <div class="notice" style="margin-top:13px;margin-bottom:0">Backup lokal bukan backup institusi: simpan salinan terenkripsi di lokasi yang disetujui UINIB. Jangan memasukkan dokumen hukum atau data pribadi ke repository publik.</div>
+     <div class="notice" style="margin-top:13px;margin-bottom:0">Backup JSON biasa tidak terenkripsi. Pilih Backup terenkripsi untuk file AES-256-GCM dengan kata sandi. Enkripsi hanya melindungi file ekspor, bukan localStorage aktif. Simpan dua salinan cadangan di media yang dikuasai institusi; jangan simpan dokumen hukum asli di perangkat bersama.</div>
     </div>
    </div>
-   <div class="card" style="margin-top:16px"><div class="cardhead"><h3>Data connection configuration</h3><span class="status pending">Disconnected</span></div><div class="cardbody"><p style="font-size:12px;color:var(--muted)">Integrasi Supabase/PostGIS belum diaktifkan. Jangan menempelkan service-role key atau secret key ke halaman publik. Konfigurasi koneksi harus dilakukan melalui environment secrets dan backend yang aman.</p><div class="field"><label>Project status</label><input value="Frontend preview — no institutional backend configured" disabled></div></div></div>
+   <div class="card" style="margin-top:16px">
+    <div class="cardhead"><h3>Data assurance & geospatial quality control room</h3><span class="pill">Local diagnostics</span></div>
+    <div class="cardbody">
+     <p style="font-size:12px;color:var(--muted)">Jalankan pemeriksaan administratif dan struktur geometri GeoJSON, lalu ekspor temuan CSV/JSON. Pemeriksaan topologi dasar bukan validasi batas kadastral, pemeriksaan sertifikat, atau survei lapangan.</p>
+     <div class="actions"><button class="btn primary" onclick="runIntegrityCheck()">Jalankan audit data</button><button class="btn" onclick="downloadIntegrityReport()">⇩ Unduh laporan temuan</button><button class="btn" onclick="checkLocalStorageHealth()">Periksa kapasitas lokal</button></div>
+     <div id="storageHealth" class="notice" style="margin-top:12px;margin-bottom:0">Diagnostik penyimpanan belum dijalankan.</div>
+     <div id="integrityExportStatus" style="font-size:11px;color:var(--muted);margin-top:8px">Laporan dibuat berdasarkan data yang tersimpan di browser ini.</div>
+    </div>
+   </div>
+   <div class="card" style="margin-top:16px"><div class="cardhead"><h3>Standalone operating mode</h3><span class="status pending">Disconnected</span></div><div class="cardbody"><p style="font-size:12px;color:var(--muted)">Mode mandiri aktif. Tidak ada koneksi Supabase, GitHub API, akun institusi, atau sinkronisasi server. Data disimpan di browser/perangkat ini. Jangan gunakan perangkat bersama untuk data pertanahan sensitif.</p><div class="field"><label>Project status</label><input value="Standalone local-first — no cloud backend / no GitHub connection" disabled></div></div></div>
   </section>
  
 <section class="section" id="assuranceSection">
  <div class="sectionhead">
   <div><div class="eyebrow">INSTITUTIONAL ASSURANCE</div><h2>Data Assurance & Provenance</h2>
-  <p class="muted">Pemeriksaan kelengkapan metadata, jejak sumber, dan status verifikasi. Ini bukan pemeriksaan keabsahan hukum atau pengukuran kadastral.</p></div>
-  <span class="pill">Prototype · local data</span>
+  <p class="muted">Pemeriksaan metadata, jejak sumber, status verifikasi, dan struktur GeoJSON (ring tertutup, koordinat, tipe geometri, duplikasi identik). GeoJSON diasumsikan longitude/latitude WGS84; sistem tidak dapat membuktikan CRS aktual atau akurasi batas.</p></div>
+  <span class="pill">v2.7 · local data</span>
  </div>
  <div class="grid grid-4" id="assuranceKpis">
   <div class="kpi"><span>Total bidang</span><strong id="assTotal">0</strong></div>
@@ -166,9 +206,10 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
 <script>
-const STORE='uinib_ilms_21_local';
+const STORE='uinib_ilms_29_local';
+const LEGACY_STORE='uinib_ilms_28_local';
 let state=loadState(), maps={}, drawn={}, editId=null, selectedLayer=null;
-function loadState(){try{return JSON.parse(localStorage.getItem(STORE))||{parcels:[],docs:[],audit:[]}}catch(e){return{parcels:[],docs:[],audit:[]}}}
+function loadState(){try{let current=localStorage.getItem(STORE);if(current)return JSON.parse(current);let old=localStorage.getItem(LEGACY_STORE);if(old){let parsed=JSON.parse(old);localStorage.setItem(STORE,JSON.stringify(parsed));return parsed}return{parcels:[],docs:[],audit:[]}}catch(e){return{parcels:[],docs:[],audit:[]}}}
 function persist(){localStorage.setItem(STORE,JSON.stringify(state));refreshAll()}
 function log(action,object){state.audit.unshift({at:new Date().toISOString(),user:'Demo operator',action,object});state.audit=state.audit.slice(0,500);localStorage.setItem(STORE,JSON.stringify(state))}
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
@@ -212,13 +253,23 @@ function exportGeoJSON(){let features=state.parcels.filter(p=>p.geometry).map(p=
 document.getElementById('geoFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let g=JSON.parse(await f.text());if(g.type!=='FeatureCollection')throw Error('File harus berupa GeoJSON FeatureCollection');let count=0;g.features.forEach(ft=>{let idp=ft.properties?.parcel_id||ft.properties?.id;let p=state.parcels.find(x=>x.id===idp);if(p&&ft.geometry){p.geometry=ft.geometry;count++}});log('Impor GeoJSON',f.name);localStorage.setItem(STORE,JSON.stringify(state));refreshAll();toast(count+' geometri diperbarui; hanya ID bidang yang cocok')}catch(err){toast('GeoJSON gagal dibaca: '+err.message)}e.target.value=''});
 function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 function exportCSV(){let cols=['id','name','location','acquisition','area','status','documentRef','source'];let csv=[cols.join(','),...state.parcels.map(p=>cols.map(k=>'"'+String(p[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');download('uinib-ilms-register.csv','\ufeff'+csv,'text/csv;charset=utf-8')}
-function exportBackup(){download('uinib-ilms-backup.json',JSON.stringify({schema:'UINIB-ILMS-2.2-local-backup',version:'2.3.0',exported_at:new Date().toISOString(),...state},null,2),'application/json')}
+function exportBackup(){download('uinib-ilms-backup-v2.9.json',JSON.stringify({schema:'UINIB-ILMS-2.4-local-backup',version:'2.4.0',exported_at:new Date().toISOString(),...state},null,2),'application/json')}
+// Encrypted portability: AES-GCM + PBKDF2. This encrypts exported backup files,
+// not the browser's live localStorage database.
+async function deriveBackupKey(pass,salt){const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+function bytesToB64(bytes){let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)}
+function b64ToBytes(str){return Uint8Array.from(atob(str),c=>c.charCodeAt(0))}
+async function exportEncryptedBackup(){
+ try{if(!crypto?.subtle)throw Error('Web Crypto tidak tersedia. Buka melalui browser modern pada HTTPS atau localhost.');const pass=prompt('Buat kata sandi kuat untuk backup terenkripsi (minimal 12 karakter):');if(pass===null)return;if(pass.length<12)throw Error('Kata sandi minimal 12 karakter.');const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await deriveBackupKey(pass,salt);const payload={schema:'UINIB-ILMS-2.4-local-backup',version:'2.4.0',exported_at:new Date().toISOString(),...state};const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(payload)));const envelope={format:'UINIB-ILMS-ENCRYPTED',version:1,kdf:'PBKDF2-SHA256',iterations:310000,cipher:'AES-256-GCM',salt:bytesToB64(salt),iv:bytesToB64(iv),data:bytesToB64(new Uint8Array(cipher))};download('uinib-ilms-encrypted-backup.uilms',JSON.stringify(envelope),'application/octet-stream');toast('Backup terenkripsi berhasil dibuat. Simpan kata sandi secara aman.');}catch(e){toast('Backup terenkripsi gagal: '+e.message)}
+}
+document.getElementById('encryptedBackupFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(!crypto?.subtle)throw Error('Web Crypto tidak tersedia.');const env=JSON.parse(await f.text());if(env.format!=='UINIB-ILMS-ENCRYPTED'||env.cipher!=='AES-256-GCM'||env.kdf!=='PBKDF2-SHA256')throw Error('Format backup terenkripsi tidak dikenali.');const pass=prompt('Masukkan kata sandi backup:');if(pass===null)return;const key=await deriveBackupKey(pass,b64ToBytes(env.salt));let plain;try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(env.iv)},key,b64ToBytes(env.data))}catch(_){throw Error('Kata sandi salah atau file backup rusak.')}const b=JSON.parse(new TextDecoder().decode(plain));if(b.schema!=='UINIB-ILMS-2.4-local-backup'||!Array.isArray(b.parcels)||!Array.isArray(b.docs)||!Array.isArray(b.audit))throw Error('Struktur backup tidak valid.');const ids=new Set();for(const p of b.parcels){if(!p||typeof p.id!=='string'||!p.id.trim())throw Error('ID bidang tidak valid.');const id=p.id.toLowerCase();if(ids.has(id))throw Error('ID duplikat: '+p.id);ids.add(id);if(p.area!==null&&p.area!==''&&(!Number.isFinite(Number(p.area))||Number(p.area)<0))throw Error('Luas tidak valid: '+p.id)}const summary=`${b.parcels.length} bidang, ${b.docs.length} metadata dokumen, ${b.audit.length} aktivitas`;if(!confirm('Pulihkan backup terenkripsi? '+summary+'\nData browser saat ini akan diganti.'))return;state={parcels:b.parcels,docs:b.docs,audit:b.audit,evidenceReviews:b.evidenceReviews||{}};localStorage.setItem(STORE,JSON.stringify(state));refreshAll();log('Pemulihan backup terenkripsi',f.name);localStorage.setItem(STORE,JSON.stringify(state));toast('Pemulihan terenkripsi selesai.');}catch(err){toast('Pemulihan gagal: '+err.message)}finally{e.target.value=''}});
+
 
 document.getElementById('backupFile').addEventListener('change',async e=>{
  const f=e.target.files[0]; if(!f)return;
  try{
   const b=JSON.parse(await f.text());
-  if(!b || !['UINIB-ILMS-2.0-local-backup','UINIB-ILMS-2.2-local-backup'].includes(b.schema))
+  if(!b || !['UINIB-ILMS-2.0-local-backup','UINIB-ILMS-2.2-local-backup','UINIB-ILMS-2.4-local-backup'].includes(b.schema))
    throw Error('Format backup tidak dikenali.');
   if(!Array.isArray(b.parcels)||!Array.isArray(b.docs)||!Array.isArray(b.audit))
    throw Error('Struktur backup tidak lengkap.');
@@ -235,7 +286,7 @@ document.getElementById('backupFile').addEventListener('change',async e=>{
   }
   const summary=`${b.parcels.length} bidang, ${b.docs.length} metadata dokumen, ${b.audit.length} catatan aktivitas`;
   if(!confirm('Pulihkan backup '+f.name+'?\\nIsi: '+summary+'\\n\\nData lokal browser saat ini akan diganti. Unduh backup kondisi sekarang terlebih dahulu bila diperlukan.')) return;
-  state={parcels:b.parcels,docs:b.docs,audit:b.audit};
+  state={parcels:b.parcels,docs:b.docs,audit:b.audit,evidenceReviews:b.evidenceReviews||{}};
   localStorage.setItem(STORE,JSON.stringify(state));
   refreshAll();
   log('Pemulihan backup lokal',f.name+' · '+summary);
@@ -345,7 +396,269 @@ function runAssurance(){
  target.innerHTML=findings.length?`<p>${findings.length} bidang memiliki metadata yang perlu dilengkapi:</p><ul>${findings.slice(0,100).join('')}</ul>${findings.length>100?'<p>Menampilkan 100 temuan pertama.</p>':''}`:'<p>Tidak ditemukan kekurangan pada atribut pemeriksaan dasar. Hasil ini bukan sertifikasi hukum atau survei.</p>';
 }
 
-function init(){refreshAll();initMap('overviewMap',true);initMap('mainMap',false);document.getElementById('mapStatus').textContent='Peta dasar siap; '+state.parcels.filter(p=>p.geometry).length+' geometri lokal';}
+let lastIntegrityReport=null;
+function validateParcelGeometry(g,row,id){
+ const out=[], add=(severity,code,finding)=>out.push({row,id,severity,code,finding});
+ const allowed=['Point','MultiPoint','LineString','MultiLineString','Polygon','MultiPolygon','GeometryCollection'];
+ if(!g||typeof g!=='object'||!allowed.includes(g.type)){add('critical','INVALID_GEOMETRY_TYPE','Tipe geometri GeoJSON tidak dikenali.');return out;}
+ const validPos=p=>Array.isArray(p)&&p.length>=2&&p.slice(0,2).every(Number.isFinite)&&p[0]>=-180&&p[0]<=180&&p[1]>=-90&&p[1]<=90;
+ const walk=(coords)=>{if(!Array.isArray(coords))return {ok:false,count:0};if(coords.length>=2&&typeof coords[0]==='number')return {ok:validPos(coords),count:1};let count=0,ok=true;for(const c of coords){const r=walk(c);count+=r.count;ok=ok&&r.ok}return {ok,count}};
+ if(g.type==='GeometryCollection'){
+  if(!Array.isArray(g.geometries)||!g.geometries.length)add('high','EMPTY_GEOMETRY_COLLECTION','GeometryCollection kosong.');
+  else g.geometries.forEach(child=>out.push(...validateParcelGeometry(child,row,id)));
+  return out;
+ }
+ const w=walk(g.coordinates);
+ if(!w.ok||!w.count)add('critical','INVALID_COORDINATES','Koordinat kosong, tidak numerik, atau di luar rentang longitude/latitude WGS84.');
+ if(['Polygon','MultiPolygon'].includes(g.type)){
+  const polygons=g.type==='Polygon'?[g.coordinates]:g.coordinates;
+  polygons.forEach((poly,pi)=>{
+   if(!Array.isArray(poly)||!poly.length){add('high','EMPTY_POLYGON_RING',`Polygon ${pi+1} tidak memiliki ring.`);return}
+   poly.forEach((ring,ri)=>{
+    if(!Array.isArray(ring)||ring.length<4){add('high','SHORT_LINEAR_RING',`Ring ${ri+1} pada polygon ${pi+1} memiliki kurang dari empat posisi.`);return}
+    const a=ring[0],b=ring[ring.length-1];
+    if(!Array.isArray(a)||!Array.isArray(b)||a[0]!==b[0]||a[1]!==b[1])add('high','OPEN_LINEAR_RING',`Ring ${ri+1} pada polygon ${pi+1} tidak tertutup.`);
+    if(ring.some(pt=>!validPos(pt)))add('critical','INVALID_RING_POSITION',`Ring ${ri+1} pada polygon ${pi+1} memiliki posisi tidak valid.`);
+   });
+  });
+ }
+ if(w.ok&&w.count&&g.type==='Point'&&g.coordinates.length>2&&Math.abs(g.coordinates[2])>10000)add('medium','UNUSUAL_ELEVATION','Nilai elevasi Z sangat besar; periksa satuan dan sumber.');
+ return out;
+}
+function buildIntegrityReport(){
+ const rows=Array.isArray(state.parcels)?state.parcels:[];
+ const seen=new Set(),issues=[];
+ rows.forEach((p,i)=>{
+  const id=String(p.id||'').trim(), key=id.toLowerCase();
+  if(!id)issues.push({row:i+1,id:'',severity:'critical',code:'MISSING_ID',finding:'ID bidang kosong'});
+  else if(seen.has(key))issues.push({row:i+1,id,severity:'critical',code:'DUPLICATE_ID',finding:'ID bidang duplikat'});
+  seen.add(key);
+  if(!String(p.name||'').trim())issues.push({row:i+1,id,severity:'high',code:'MISSING_NAME',finding:'Nama bidang kosong'});
+  if(!String(p.location||'').trim())issues.push({row:i+1,id,severity:'high',code:'MISSING_LOCATION',finding:'Lokasi kosong'});
+  if(p.area!==null&&p.area!==''&&(!Number.isFinite(Number(p.area))||Number(p.area)<0))issues.push({row:i+1,id,severity:'critical',code:'INVALID_AREA',finding:'Luas bukan angka non-negatif'});
+  if(p.area===null||p.area==='')issues.push({row:i+1,id,severity:'medium',code:'MISSING_AREA',finding:'Luas belum diisi'});
+  if(!String(p.source||p.documentRef||'').trim())issues.push({row:i+1,id,severity:'medium',code:'MISSING_SOURCE',finding:'Referensi sumber belum diisi'});
+  if(!String(p.status||'').trim())issues.push({row:i+1,id,severity:'medium',code:'MISSING_STATUS',finding:'Status verifikasi kosong'});
+  if(!p.geometry)issues.push({row:i+1,id,severity:'info',code:'NO_GEOMETRY',finding:'Geometri belum tersedia'});
+  else issues.push(...validateParcelGeometry(p.geometry,i+1,id));
+ });
+ // Identical geometry fingerprints can indicate accidental parcel duplication.
+ const geometrySeen=new Map();
+ rows.forEach((p,i)=>{if(!p.geometry)return;const fp=JSON.stringify(p.geometry);if(geometrySeen.has(fp))issues.push({row:i+1,id:String(p.id||''),severity:'high',code:'DUPLICATE_GEOMETRY',finding:`Geometri identik dengan baris ${geometrySeen.get(fp)}; periksa kemungkinan duplikasi.`});else geometrySeen.set(fp,i+1)});
+ return {report:'UINIB-ILMS Local Data Assurance',version:'2.9.0',generated_at:new Date().toISOString(),scope:'Data lokal browser ini; pemeriksaan administratif saja.',summary:{parcels:rows.length,documents:(state.docs||[]).length,activities:(state.audit||[]).length,findings:issues.length,critical:issues.filter(x=>x.severity==='critical').length,high:issues.filter(x=>x.severity==='high').length,medium:issues.filter(x=>x.severity==='medium').length,info:issues.filter(x=>x.severity==='info').length},findings:issues};
+}
+function downloadIntegrityReport(){
+ const r=lastIntegrityReport=buildIntegrityReport();
+ download('uinib-ilms-data-assurance-v2.6.json',JSON.stringify(r,null,2),'application/json');
+ const cols=['row','id','severity','code','finding'];
+ const csv=[cols.join(','),...r.findings.map(x=>cols.map(k=>'"'+String(x[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');
+ download('uinib-ilms-data-assurance-v2.6.csv','\ufeff'+csv,'text/csv;charset=utf-8');
+ document.getElementById('integrityExportStatus').textContent=`Laporan v2.6 dibuat: ${r.summary.findings} temuan · ${r.summary.critical} kritis · ${r.summary.high} tinggi · ${r.summary.medium} sedang · ${r.summary.info} informatif.`;
+ log('Mengekspor laporan assurance',`${r.summary.findings} temuan`);localStorage.setItem(STORE,JSON.stringify(state));renderAudit();renderActivity();
+}
+async function checkLocalStorageHealth(){
+ const el=document.getElementById('storageHealth');
+ let used=new Blob([localStorage.getItem(STORE)||'']).size;
+ let msg=`Ukuran data aplikasi saat ini: ${(used/1024).toFixed(1)} KB.`;
+ try{if(navigator.storage?.estimate){const e=await navigator.storage.estimate();const quota=e.quota||0,usage=e.usage||0;msg+=` Estimasi seluruh origin: ${(usage/1048576).toFixed(2)} MB terpakai dari ${(quota/1048576).toFixed(1)} MB kuota browser.`;if(quota&&usage/quota>.8)msg+=' Peringatan: penggunaan mendekati batas kuota.';}else msg+=' Browser tidak menyediakan estimasi kuota.';}catch(_){msg+=' Estimasi kuota tidak tersedia.';}
+ msg+=' Data tetap hanya berada pada profil browser ini; lakukan backup terpisah.';el.textContent=msg;
+}
+
+let lastAdvancedReport=null;
+function geometryPositions(g,out=[]){if(!g)return out;if(g.type==='GeometryCollection'){(g.geometries||[]).forEach(x=>geometryPositions(x,out));return out;}const walk=x=>{if(!Array.isArray(x))return;if(x.length>=2&&typeof x[0]==='number'&&typeof x[1]==='number')out.push([x[0],x[1]]);else x.forEach(walk)};walk(g.coordinates);return out;}
+function bboxFor(g){const pts=geometryPositions(g);if(!pts.length)return null;return {minX:Math.min(...pts.map(p=>p[0])),maxX:Math.max(...pts.map(p=>p[0])),minY:Math.min(...pts.map(p=>p[1])),maxY:Math.max(...pts.map(p=>p[1]))};}
+function bboxIntersects(a,b){return a&&b&&a.minX<=b.maxX&&a.maxX>=b.minX&&a.minY<=b.maxY&&a.maxY>=b.minY;}
+
+// UINIB-ILMS 2.8 polygon topology engine (2D planar tests on supplied coordinates).
+// Supports GeoJSON Polygon and MultiPolygon; reports interior overlap separately from boundary touch.
+function topoOrient(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);}
+function topoOnSegment(a,b,p,eps=1e-10){return Math.abs(topoOrient(a,b,p))<=eps&&p[0]>=Math.min(a[0],b[0])-eps&&p[0]<=Math.max(a[0],b[0])+eps&&p[1]>=Math.min(a[1],b[1])-eps&&p[1]<=Math.max(a[1],b[1])+eps;}
+function topoSegmentRelation(a,b,c,d){
+ const o1=topoOrient(a,b,c),o2=topoOrient(a,b,d),o3=topoOrient(c,d,a),o4=topoOrient(c,d,b),e=1e-10;
+ if(((o1>e&&o2< -e)||(o1< -e&&o2>e))&&((o3>e&&o4< -e)||(o3< -e&&o4>e)))return 'cross';
+ if(topoOnSegment(a,b,c)||topoOnSegment(a,b,d)||topoOnSegment(c,d,a)||topoOnSegment(c,d,b))return 'touch';
+ return 'none';
+}
+function topoPointInRing(pt,ring){
+ let inside=false;
+ for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+  const a=ring[j],b=ring[i];if(topoOnSegment(a,b,pt))return 0;
+  if(((a[1]>pt[1])!==(b[1]>pt[1]))&&(pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0]))inside=!inside;
+ }
+ return inside?1:-1;
+}
+function topoPointInPolygon(pt,poly){
+ if(!poly?.length||topoPointInRing(pt,poly[0])!==1)return false;
+ for(let h=1;h<poly.length;h++)if(topoPointInRing(pt,poly[h])>=0)return false;
+ return true;
+}
+function topoPolygonParts(g){
+ if(!g)return [];
+ if(g.type==='Feature')return topoPolygonParts(g.geometry);
+ if(g.type==='Polygon')return [g.coordinates];
+ if(g.type==='MultiPolygon')return g.coordinates||[];
+ if(g.type==='FeatureCollection')return (g.features||[]).flatMap(f=>topoPolygonParts(f));
+ return [];
+}
+function topoValidRing(r){
+ return Array.isArray(r)&&r.length>=4&&r.every(p=>Array.isArray(p)&&p.length>=2&&Number.isFinite(+p[0])&&Number.isFinite(+p[1]))&&Math.abs(+r[0][0]- +r[r.length-1][0])<1e-10&&Math.abs(+r[0][1]- +r[r.length-1][1])<1e-10;
+}
+function topoRingSegments(r){const out=[];for(let i=1;i<r.length;i++)out.push([r[i-1],r[i]]);return out;}
+function topoPolygonRelation(pa,pb){
+ let crossed=false,touched=false;
+ const ringsA=pa||[],ringsB=pb||[];
+ for(const ra of ringsA)for(const rb of ringsB)for(const [a,b] of topoRingSegments(ra))for(const [c,d] of topoRingSegments(rb)){
+  const rel=topoSegmentRelation(a,b,c,d);if(rel==='cross')crossed=true;else if(rel==='touch')touched=true;
+ }
+ // A proper boundary crossing implies positive-area intersection for valid simple polygons.
+ if(crossed)return 'overlap';
+ const samplesA=(ringsA[0]||[]).slice(0,-1),samplesB=(ringsB[0]||[]).slice(0,-1);
+ if(samplesA.some(p=>topoPointInPolygon(p,pb))||samplesB.some(p=>topoPointInPolygon(p,pa)))return 'overlap';
+ return touched?'touch':'disjoint';
+}
+function topoGeometryCheck(g){
+ const parts=topoPolygonParts(g),issues=[];
+ if(!parts.length)return {valid:false,issues:['Geometri bukan Polygon/MultiPolygon atau tidak memiliki koordinat poligon.'],parts:[]};
+ parts.forEach((poly,pi)=>{if(!Array.isArray(poly)||!poly.length)issues.push(`Polygon ${pi+1}: ring tidak tersedia`);else poly.forEach((r,ri)=>{if(!topoValidRing(r))issues.push(`Polygon ${pi+1}, ring ${ri+1}: ring harus tertutup dan memiliki minimal 4 posisi koordinat`);});});
+ return {valid:issues.length===0,issues,parts};
+}
+function runPolygonTopology(){
+ const rows=(state.parcels||[]).map((p,i)=>({p,i,check:topoGeometryCheck(p.geometry),bbox:bboxFor(p.geometry)})).filter(x=>x.p.geometry);
+ const pairs=[],invalid=[];
+ rows.forEach(x=>{if(!x.check.valid)invalid.push({id:String(x.p.id||`baris ${x.i+1}`),row:x.i+1,issues:x.check.issues});});
+ for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){
+  const a=rows[i],b=rows[j];if(!a.check.valid||!b.check.valid||!a.bbox||!b.bbox||!bboxIntersects(a.bbox,b.bbox))continue;
+  let relation='disjoint';
+  for(const pa of a.check.parts)for(const pb of b.check.parts){const r=topoPolygonRelation(pa,pb);if(r==='overlap')relation='overlap';else if(r==='touch'&&relation==='disjoint')relation='touch';}
+  if(relation!=='disjoint')pairs.push({a:String(a.p.id||`baris ${a.i+1}`),b:String(b.p.id||`baris ${b.i+1}`),rowA:a.i+1,rowB:b.i+1,relation,warning:relation==='overlap'?'Indikasi irisan interior polygon; perlu pemeriksaan CRS, validitas geometri, dan bukti ukur.':'Batas geometri bersentuhan; belum tentu merupakan konflik bidang.'});
+ }
+ return {engine:'UINIB-ILMS Polygon Topology Engine',method:'2D segment intersection + point-in-polygon + bounding-box prefilter',coordinate_assumption:'Koordinat planar dalam satu CRS yang konsisten; hasil tidak mengoreksi proyeksi atau datum.',mapped_polygon_records:rows.length,valid_polygon_records:rows.length-invalid.length,invalid_polygon_records:invalid.length,overlap_pairs:pairs.filter(x=>x.relation==='overlap'),boundary_touch_pairs:pairs.filter(x=>x.relation==='touch'),invalid_geometries:invalid,limitations:['Hanya Polygon dan MultiPolygon GeoJSON.','Tidak melakukan transformasi CRS; semua geometri harus berada pada CRS planar yang sama untuk hasil metrik yang bermakna.','Tidak menghitung luas irisan; hanya mengklasifikasikan indikasi overlap interior atau sentuhan batas.','Geometri self-intersection, ring holes kompleks, dan sliver memerlukan pemeriksaan lanjutan; algoritme ini bukan pengganti GEOS/PostGIS/QGIS.','Tidak menetapkan batas kadastral atau hak atas tanah.']};
+}
+
+function runAdvancedIntelligence(){
+ const parcels=Array.isArray(state.parcels)?state.parcels:[],docs=Array.isArray(state.docs)?state.docs:[];
+ const mapped=parcels.map((p,i)=>({p,i,b:bboxFor(p.geometry)})).filter(x=>x.b),pairs=[];
+ for(let i=0;i<mapped.length;i++)for(let j=i+1;j<mapped.length;j++){const a=mapped[i],b=mapped[j];if(bboxIntersects(a.b,b.b))pairs.push({a:String(a.p.id||`baris ${a.i+1}`),b:String(b.p.id||`baris ${b.i+1}`),rowA:a.i+1,rowB:b.i+1,warning:'Bounding box beririsan; belum membuktikan polygon saling tumpang tindih.'});}
+ const ids=new Set(parcels.map(p=>String(p.id||'').trim().toLowerCase()).filter(Boolean));
+ const orphan=docs.filter(d=>!String(d.parcelId||'').trim()||!ids.has(String(d.parcelId).trim().toLowerCase()));
+ const linked=new Set(docs.map(d=>String(d.parcelId||'').trim().toLowerCase()).filter(Boolean));
+ const unlinked=parcels.filter(p=>!linked.has(String(p.id||'').trim().toLowerCase()));
+ const evidenceIssues=[];
+ docs.forEach((d,i)=>{if(!String(d.ref||'').trim())evidenceIssues.push(`Dokumen baris ${i+1}: referensi kosong`);if(!String(d.parcelId||'').trim())evidenceIssues.push(`Dokumen ${d.ref||i+1}: belum terhubung ke bidang`);if(!String(d.date||'').trim())evidenceIssues.push(`Dokumen ${d.ref||i+1}: tanggal belum dicatat`);if(!String(d.status||'').toLowerCase().includes('verif'))evidenceIssues.push(`Dokumen ${d.ref||i+1}: status perlu verifikasi`);});
+ const completeness=docs.length?Math.round(docs.filter(d=>String(d.ref||'').trim()&&String(d.parcelId||'').trim()&&String(d.date||'').trim()&&String(d.status||'').toLowerCase().includes('verif')).length/docs.length*100):0;
+ const priorities=[];
+ parcels.forEach(p=>{let score=0,why=[];if(!p.geometry){score+=3;why.push('geometri belum tersedia')}if(!String(p.source||p.documentRef||'').trim()){score+=2;why.push('sumber belum dicatat')}if(!String(p.status||'').toLowerCase().includes('verif')){score+=2;why.push('verifikasi belum selesai')}if(!linked.has(String(p.id||'').trim().toLowerCase())){score+=2;why.push('dokumen belum terhubung')}if(p.area===null||p.area===''){score+=1;why.push('luas belum dicatat')}if(score)priorities.push({id:p.id||'(tanpa ID)',score,why});});
+ priorities.sort((a,b)=>b.score-a.score);
+ lastAdvancedReport={report:'UINIB-ILMS Spatial Topology & Evidence Intelligence',version:'2.9.0',generated_at:new Date().toISOString(),scope:'Analisis kandidat berbasis data lokal. Bounding-box intersection bukan bukti polygon overlap atau batas kadastral.',summary:{parcels:parcels.length,mapped:mapped.length,spatial_candidate_pairs:pairs.length,documents:docs.length,orphan_documents:orphan.length,unlinked_parcels:unlinked.length,evidence_metadata_completeness_percent:completeness},spatial_candidates:pairs,orphan_documents:orphan.map(d=>({ref:d.ref||'',parcelId:d.parcelId||'',type:d.type||''})),unlinked_parcels:unlinked.map(p=>p.id||''),evidence_issues:evidenceIssues,priorities};
+ document.getElementById('topoPairs').textContent=pairs.length;document.getElementById('orphanDocs').textContent=orphan.length;document.getElementById('unlinkedParcels').textContent=unlinked.length;document.getElementById('evidenceScore').textContent=completeness+'%';
+ document.getElementById('topologyResults').innerHTML=pairs.length?'<ul>'+pairs.slice(0,100).map(x=>`<li><b>${esc(x.a)}</b> ↔ <b>${esc(x.b)}</b><br><small>${esc(x.warning)}</small></li>`).join('')+'</ul>':'<p class="muted">Tidak ditemukan bounding box beririsan pada geometri yang tersedia. Ini bukan bukti tidak ada overlap.</p>';
+ document.getElementById('evidenceResults').innerHTML=`<p><b>${orphan.length}</b> dokumen tanpa relasi bidang yang cocok.</p><p><b>${unlinked.length}</b> bidang tanpa dokumen terhubung.</p>`+(evidenceIssues.length?'<ul>'+evidenceIssues.slice(0,80).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'<p class="muted">Tidak ada kekurangan metadata yang terdeteksi pada aturan sederhana ini.</p>');
+ document.getElementById('priorityResults').innerHTML=priorities.length?'<div class="tablewrap"><table><thead><tr><th>Bidang</th><th>Skor prioritas</th><th>Alasan pemeriksaan</th></tr></thead><tbody>'+priorities.slice(0,100).map(x=>`<tr><td>${esc(x.id)}</td><td>${x.score}</td><td>${esc(x.why.join('; '))}</td></tr>`).join('')+'</tbody></table></div>':'<p class="muted">Tidak ada prioritas berdasarkan aturan yang aktif atau register masih kosong.</p>';
+ log('Menjalankan Spatial & Evidence Intelligence',`${pairs.length} kandidat spasial; ${orphan.length} dokumen orphan; ${unlinked.length} bidang tanpa dokumen`);localStorage.setItem(STORE,JSON.stringify(state));renderAudit();renderActivity();toast('Analisis topology & evidence selesai');return lastAdvancedReport;
+}
+
+let lastPolygonTopology=null;
+function runPolygonTopologyUI(){
+ const r=runPolygonTopology();lastPolygonTopology={...r,version:'2.9.0',generated_at:new Date().toISOString()};
+ const summary=document.getElementById('polygonTopoSummary');
+ summary.textContent=`${r.mapped_polygon_records} geometri poligon · ${r.valid_polygon_records} valid secara struktur ring · ${r.overlap_pairs.length} indikasi overlap interior · ${r.boundary_touch_pairs.length} kandidat sentuhan batas · ${r.invalid_polygon_records} geometri perlu perbaikan.`;
+ const rows=[...r.overlap_pairs,...r.boundary_touch_pairs];
+ document.getElementById('polygonTopoResults').innerHTML=
+  (rows.length?'<div class="tablewrap"><table><thead><tr><th>Bidang A</th><th>Bidang B</th><th>Temuan</th><th>Interpretasi</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${esc(x.a)}</td><td>${esc(x.b)}</td><td>${x.relation==='overlap'?'Indikasi overlap':'Sentuhan batas'}</td><td>${esc(x.warning)}</td></tr>`).join('')+'</tbody></table></div>':'<p class="muted">Tidak ditemukan kandidat overlap atau sentuhan pada pasangan geometri valid yang diperiksa. Ini bukan bukti batas bebas konflik.</p>')+
+  (r.invalid_geometries.length?'<h4>Geometri tidak valid secara struktur</h4><ul>'+r.invalid_geometries.map(x=>`<li><b>${esc(x.id)}</b>: ${esc(x.issues.join('; '))}</li>`).join('')+'</ul>':'')+
+  '<h4>Batas metode</h4><ul>'+r.limitations.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+ log('Polygon topology engine',`${r.overlap_pairs.length} overlap; ${r.boundary_touch_pairs.length} touch; ${r.invalid_polygon_records} geometri invalid`);
+ localStorage.setItem(STORE,JSON.stringify(state));renderAudit();renderActivity();toast('Polygon topology selesai');return lastPolygonTopology;
+}
+function exportPolygonTopology(){
+ const r=lastPolygonTopology||runPolygonTopologyUI();download('uinib-ilms-v2.9-polygon-topology.json',JSON.stringify(r,null,2),'application/json');
+ const rows=[['finding','parcel_a','parcel_b','detail'],...r.overlap_pairs.map(x=>['overlap',x.a,x.b,x.warning]),...r.boundary_touch_pairs.map(x=>['boundary_touch',x.a,x.b,x.warning]),...r.invalid_geometries.map(x=>['invalid_geometry',x.id,'',x.issues.join('; ')])];
+ download('uinib-ilms-v2.9-polygon-topology.csv','\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv;charset=utf-8');toast('Laporan polygon topology diekspor');
+}
+
+
+// Evidence Graph 2.9: local metadata relationships and provenance traceability.
+let lastEvidenceGraph=null;
+function evidenceGraphBuild(){
+ const parcels=Array.isArray(state.parcels)?state.parcels:[],docs=Array.isArray(state.docs)?state.docs:[];
+ const key=v=>String(v??'').trim().toLowerCase();
+ const parcelMap=new Map();parcels.forEach((p,i)=>{const k=key(p.id);if(k){if(!parcelMap.has(k))parcelMap.set(k,[]);parcelMap.get(k).push({p,i});}});
+ const refMap=new Map();docs.forEach((d,i)=>{const k=key(d.ref);if(k){if(!refMap.has(k))refMap.set(k,[]);refMap.get(k).push({d,i});}});
+ const duplicateParcelIds=[...parcelMap.entries()].filter(([,v])=>v.length>1).map(([id,v])=>({id,rows:v.map(x=>x.i+1)}));
+ const duplicateDocumentRefs=[...refMap.entries()].filter(([,v])=>v.length>1).map(([ref,v])=>({ref,rows:v.map(x=>x.i+1)}));
+ const parcelNodes=parcels.map((p,i)=>{
+  const matches=docs.map((d,j)=>({d,j})).filter(x=>key(x.d.parcelId)===key(p.id)&&key(p.id));
+  const issues=[];
+  if(!key(p.id))issues.push('ID bidang kosong');
+  if(!p.geometry)issues.push('Geometri belum tersedia');
+  if(!key(p.source||p.documentRef))issues.push('Sumber geometri/rujukan belum dicatat');
+  if(!String(p.status||'').toLowerCase().includes('verif'))issues.push('Status bidang belum terverifikasi');
+  if(!matches.length)issues.push('Tidak ada metadata dokumen terhubung');
+  matches.forEach(({d})=>{
+   if(!key(d.ref))issues.push('Kode referensi dokumen kosong');
+   if(!key(d.type))issues.push('Jenis dokumen belum dicatat');
+   if(!key(d.date))issues.push(`Tanggal dokumen ${d.ref||'(tanpa referensi)'} belum dicatat`);
+   if(!String(d.status||'').toLowerCase().includes('verif'))issues.push(`Dokumen ${d.ref||'(tanpa referensi)'} perlu verifikasi`);
+  });
+  const reviews=state.evidenceReviews||{};
+  return {parcel_id:String(p.id||''),row:i+1,name:String(p.name||''),location:String(p.location||''),status:String(p.status||''),area_recorded:p.area??null,geometry_type:p.geometry?.type||null,source:String(p.source||p.documentRef||''),documents:matches.map(({d,j})=>({row:j+1,ref:String(d.ref||''),type:String(d.type||''),date:String(d.date||''),status:String(d.status||''),storageRef:String(d.storageRef||'')})),issues,review:reviews[key(p.id)]||null};
+ });
+ const orphanDocuments=docs.map((d,i)=>({d,i})).filter(({d})=>!key(d.parcelId)||!parcelMap.has(key(d.parcelId))).map(({d,i})=>({row:i+1,ref:String(d.ref||''),parcel_id:String(d.parcelId||''),type:String(d.type||''),reason:!key(d.parcelId)?'ID bidang tidak diisi':'ID bidang tidak ditemukan'}));
+ const linkedCount=parcelNodes.filter(p=>p.documents.length).length;
+ const completeCount=parcelNodes.filter(p=>p.issues.length===0).length;
+ const report={report:'UINIB-ILMS Evidence Graph & Parcel Traceability',version:'2.9.0',generated_at:new Date().toISOString(),scope:'Relasi metadata lokal; bukan verifikasi keaslian dokumen, hak, atau status hukum.',summary:{parcels:parcels.length,parcels_with_documents:linkedCount,orphan_documents:orphanDocuments.length,duplicate_parcel_ids:duplicateParcelIds.length,duplicate_document_refs:duplicateDocumentRefs.length,parcels_without_detected_metadata_issues:completeCount},parcel_nodes:parcelNodes,orphan_documents:orphanDocuments,duplicate_parcel_ids:duplicateParcelIds,duplicate_document_refs:duplicateDocumentRefs};
+ return report;
+}
+function runEvidenceGraph(){
+ lastEvidenceGraph=evidenceGraphBuild();
+ const r=lastEvidenceGraph;
+ document.getElementById('egLinked').textContent=r.summary.parcels_with_documents;
+ document.getElementById('egOrphan').textContent=r.summary.orphan_documents;
+ document.getElementById('egDuplicate').textContent=r.summary.duplicate_document_refs+r.summary.duplicate_parcel_ids;
+ document.getElementById('egComplete').textContent=r.summary.parcels?Math.round(r.summary.parcels_without_detected_metadata_issues/r.summary.parcels*100)+'%':'—';
+ const issues=r.parcel_nodes.filter(x=>x.issues.length);
+ document.getElementById('evidenceGraphResults').innerHTML=
+ `<p><b>${r.summary.parcels_with_documents}</b> dari ${r.summary.parcels} bidang memiliki dokumen terhubung. <b>${r.summary.orphan_documents}</b> dokumen tidak terhubung; <b>${r.summary.duplicate_document_refs+r.summary.duplicate_parcel_ids}</b> kelompok ID/referensi duplikat.</p>`+
+ (issues.length?'<div class="tablewrap"><table><thead><tr><th>ID bidang</th><th>Dokumen</th><th>Temuan</th><th>Review</th></tr></thead><tbody>'+issues.slice(0,200).map(x=>`<tr><td>${esc(x.parcel_id||'(tanpa ID)')}</td><td>${x.documents.length}</td><td>${esc(x.issues.join('; '))}</td><td>${x.review?'Sudah ditinjau':'Belum ditinjau'}</td></tr>`).join('')+'</tbody></table></div>':'<p class="muted">Tidak ada kekurangan metadata yang terdeteksi oleh aturan ini.</p>')+
+ (r.orphan_documents.length?'<h4>Dokumen tanpa relasi bidang</h4><ul>'+r.orphan_documents.slice(0,100).map(x=>`<li>${esc(x.ref||'(tanpa referensi)')} — ${esc(x.reason)}</li>`).join('')+'</ul>':'')+
+ (r.duplicate_document_refs.length||r.duplicate_parcel_ids.length?'<h4>Duplikasi yang perlu direkonsiliasi</h4><p>'+esc(JSON.stringify({parcel_ids:r.duplicate_parcel_ids,document_refs:r.duplicate_document_refs}))+'</p>':'');
+ const sel=document.getElementById('evidenceParcelSelect'),old=sel.value;
+ sel.innerHTML='<option value="">Pilih bidang terdaftar</option>'+r.parcel_nodes.map(x=>`<option value="${esc(x.parcel_id)}">${esc(x.parcel_id||'(tanpa ID)')} · ${esc(x.name)}</option>`).join('');
+ if(old)sel.value=old;
+ log('Menjalankan Evidence Graph',`${r.summary.parcels_with_documents} bidang terhubung; ${r.summary.orphan_documents} dokumen orphan`);
+ localStorage.setItem(STORE,JSON.stringify(state));renderAudit();renderActivity();toast('Evidence Graph selesai');return r;
+}
+function renderParcelEvidenceTrace(){
+ const id=document.getElementById('evidenceParcelSelect').value;
+ const host=document.getElementById('parcelEvidenceTrace');if(!id){host.innerHTML='';return;}
+ const r=lastEvidenceGraph||evidenceGraphBuild(),p=r.parcel_nodes.find(x=>x.parcel_id===id);
+ if(!p){host.innerHTML='<p class="muted">Bidang tidak ditemukan.</p>';return;}
+ const audit=(state.audit||[]).filter(a=>String(a.object||'').toLowerCase().includes(id.toLowerCase())).slice(0,12);
+ host.innerHTML=`<div class="card"><div class="cardhead"><h3>Traceability · ${esc(p.parcel_id)}</h3><span class="pill">${p.review?'Sudah ditinjau':'Belum ditinjau'}</span></div><div class="cardbody"><p><b>${esc(p.name)}</b> · ${esc(p.location)}</p><p>Status bidang: ${esc(p.status||'Belum dicatat')} · Geometri: ${esc(p.geometry_type||'Belum tersedia')} · Sumber: ${esc(p.source||'Belum dicatat')}</p><h4>Dokumen terkait (${p.documents.length})</h4>${p.documents.length?'<ul>'+p.documents.map(d=>`<li><b>${esc(d.ref||'(tanpa referensi)')}</b> · ${esc(d.type)} · ${esc(d.date)} · ${esc(d.status)} ${d.storageRef?'· Arsip: '+esc(d.storageRef):''}</li>`).join('')+'</ul>':'<p class="muted">Belum ada metadata dokumen terkait.</p>'}<h4>Temuan kelengkapan</h4>${p.issues.length?'<ul>'+p.issues.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'<p class="muted">Tidak ada kekurangan menurut aturan metadata aktif.</p>'}<h4>Catatan aktivitas yang cocok</h4>${audit.length?'<ul>'+audit.map(a=>`<li>${esc(new Date(a.at).toLocaleString('id-ID'))} · ${esc(a.action)} · ${esc(a.object)}</li>`).join('')+'</ul>':'<p class="muted">Belum ditemukan catatan aktivitas yang cocok dengan ID bidang.</p>'}<div class="actions"><button class="btn primary" id="markEvidenceReviewBtn" data-review-parcel="${esc(p.parcel_id)}">Catat review manusia</button></div></div></div>`;
+ const reviewBtn=document.getElementById('markEvidenceReviewBtn');
+ if(reviewBtn)reviewBtn.addEventListener('click',()=>markEvidenceReviewed(reviewBtn.dataset.reviewParcel));
+}
+function markEvidenceReviewed(id){
+ if(!confirm('Catat bahwa metadata bidang '+id+' telah ditinjau oleh operator pada perangkat ini? Ini bukan persetujuan legal.'))return;
+ if(!state.evidenceReviews)state.evidenceReviews={};
+ state.evidenceReviews[String(id).trim().toLowerCase()]={reviewed_at:new Date().toISOString(),reviewer:'Operator lokal',note:'Pemeriksaan manusia dicatat secara lokal; bukan legal approval.'};
+ log('Review metadata evidence graph',id);localStorage.setItem(STORE,JSON.stringify(state));lastEvidenceGraph=evidenceGraphBuild();runEvidenceGraph();document.getElementById('evidenceParcelSelect').value=id;renderParcelEvidenceTrace();toast('Catatan review disimpan lokal');
+}
+function exportEvidenceGraph(){
+ const r=lastEvidenceGraph||runEvidenceGraph();
+ download('uinib-ilms-v2.9-evidence-graph.json',JSON.stringify(r,null,2),'application/json');
+ const rows=[['record_type','parcel_id','document_ref','status','detail']];
+ r.parcel_nodes.forEach(p=>{rows.push(['parcel',p.parcel_id,'',p.status,p.issues.join('; ')]);p.documents.forEach(d=>rows.push(['document_link',p.parcel_id,d.ref,d.status,`${d.type}; ${d.date}; archive_ref=${d.storageRef}`]));});
+ r.orphan_documents.forEach(d=>rows.push(['orphan_document','',d.ref,'',d.reason]));
+ r.duplicate_parcel_ids.forEach(d=>rows.push(['duplicate_parcel_id',d.id,'','',`rows ${d.rows.join(',')}`]));
+ r.duplicate_document_refs.forEach(d=>rows.push(['duplicate_document_ref','',''+d.ref,'',`rows ${d.rows.join(',')}`]));
+ download('uinib-ilms-v2.9-evidence-graph.csv','\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv;charset=utf-8');
+ toast('Laporan Evidence Graph diekspor');
+}
+
+function exportAdvancedIntelligence(){const r=lastAdvancedReport||runAdvancedIntelligence();download('uinib-ilms-intelligence-v2.9.json',JSON.stringify(r,null,2),'application/json');const rows=[['type','item_a','item_b','detail']];r.spatial_candidates.forEach(x=>rows.push(['spatial_candidate',x.a,x.b,x.warning]));r.orphan_documents.forEach(x=>rows.push(['orphan_document',x.ref,x.parcelId,x.type]));r.unlinked_parcels.forEach(x=>rows.push(['unlinked_parcel',x,'','Tidak ditemukan dokumen terkait']));r.priorities.forEach(x=>rows.push(['priority',x.id,'',x.why.join('; ')]));const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('uinib-ilms-intelligence-v2.9.csv','\ufeff'+csv,'text/csv;charset=utf-8');toast('Laporan intelligence diekspor');}
+
+function init(){refreshAll();initMap('overviewMap',true);initMap('mainMap',false);const ms=document.getElementById('mapStatus');if(ms)ms.textContent=(navigator.onLine?'Koneksi tersedia; peta dasar memerlukan tile eksternal. ':'Offline; register tetap dapat digunakan. ')+state.parcels.filter(p=>p.geometry).length+' geometri lokal';window.addEventListener('online',()=>toast('Koneksi internet tersedia'));window.addEventListener('offline',()=>toast('Offline: data lokal tetap tersedia; basemap tidak tersedia'));}
 window.addEventListener('load',init);
 </script>
 </body></html>
