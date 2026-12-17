@@ -69,6 +69,18 @@
    <div class="heading"><div><div class="eyebrow">Spatial command centre</div><h1>GIS & Digital Twin</h1><p>Pemetaan bidang, pengukuran geometri, dan pertukaran data spasial. Gunakan batas yang berasal dari survei atau dokumen resmi.</p></div><div class="actions"><button class="btn" onclick="exportGeoJSON()">⇩ GeoJSON</button><button class="btn primary" onclick="document.getElementById('geoFile').click()">＋ Impor GeoJSON</button><input id="geoFile" type="file" accept=".geojson,.json,application/geo+json,application/json" hidden></div></div>
    <div class="notice"><b>Catatan akurasi:</b> peta dasar hanya untuk orientasi. Titik awal peta bukan lokasi bidang resmi. Digitasi di layar tidak menggantikan pengukuran kadastral atau verifikasi BPN.</div>
    <div class="card"><div class="cardhead"><h3>Interactive parcel workspace</h3><div class="maptools"><button class="btn" onclick="locatePadang()">Ke Padang</button><button class="btn" onclick="fitAll()">Tampilkan semua bidang</button><button class="btn" onclick="clearSelection()">Reset pilihan</button></div></div><div id="mainMap" class="mapbox"></div><div class="legend"><span><i class="dot" style="background:#168b79"></i>Terverifikasi</span><span><i class="dot" style="background:#d6a64a"></i>Belum diverifikasi</span><span><i class="dot" style="background:#b94b45"></i>Perlu tindak lanjut</span><span class="mapstatus" id="mapStatus">Menyiapkan peta…</span></div></div>
+   <div class="card" style="margin-top:16px">
+    <div class="cardhead"><div><h3>Peta Referensi Historis — Lahan UIN Imam Bonjol Padang</h3><small style="color:#718487">Dokumen visual perencanaan kawasan Kampus III Sungai Bangek</small></div><span class="status pending">Referensi, bukan kadaster</span></div>
+    <div class="cardbody">
+     <figure style="margin:0">
+      <a href="assets/peta-lahan-referensi.jpg" target="_blank" rel="noopener noreferrer" title="Buka peta referensi ukuran penuh">
+       <img src="assets/peta-lahan-referensi.jpg" alt="Peta Lahan UIN Imam Bonjol Padang, referensi perencanaan kawasan Sungai Bangek" loading="lazy" style="display:block;width:100%;height:auto;max-height:900px;object-fit:contain;border:1px solid #dce7e5;border-radius:10px;background:#f3f7f6">
+      </a>
+      <figcaption style="font-size:11px;color:#718487;margin-top:9px">Sumber: arsip peta referensi yang tersedia pada repositori UINIB-ILMS. Klik gambar untuk melihat ukuran penuh.</figcaption>
+     </figure>
+     <div class="notice" style="margin:12px 0 0"><b>Batas penggunaan:</b> peta ini merupakan dokumen visual referensi/perencanaan. Garis, warna, label hibah, luas cut/fill, dan rencana infrastruktur tidak otomatis menjadi bukti hak, luas yuridis, atau batas bidang resmi. Setiap bidang harus direkonsiliasi dengan dokumen pertanahan dan/atau hasil ukur yang sah sebelum masuk register terverifikasi.</div>
+    </div>
+   </div>
    <p class="footnote">Data bidang dan geometri disimpan pada Supabase/PostGIS setelah login. Basemap OpenStreetMap hanya untuk orientasi dan bukan bukti kadastral.</p>
   </section>
   <section class="page" id="page-registry">
