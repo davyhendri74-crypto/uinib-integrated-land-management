@@ -161,6 +161,19 @@
      </div>
     </div>
    </div>
+   <div class="card" id="syntheticWorkflowDemo" style="margin:14px 0;border:1px solid #b8d8d3">
+    <div class="cardhead"><div><h3>Simulasi alur pemeriksaan dan persetujuan</h3><small>Interaksi sementara di browser • tidak menyimpan ke server</small></div><span class="status pending">SIMULASI WORKFLOW</span></div>
+    <div class="cardbody">
+     <div class="notice" style="margin-bottom:12px"><b>Bukan proses verifikasi resmi.</b> Tombol di bawah hanya mengilustrasikan urutan kerja. Tidak mengubah status bidang, dokumen, geometri, audit trail, atau tabel Supabase. Status simulasi tidak dapat menjadi bukti legal maupun persetujuan pejabat.</div>
+     <div class="tablewrap"><table><thead><tr><th>ID contoh</th><th>Pemeriksaan dokumen</th><th>Pemeriksaan spasial</th><th>Persetujuan demo</th><th>Aksi</th></tr></thead><tbody>
+      <tr><td><b>DEMO-TNH-001</b></td><td id="demoDoc001">Menunggu</td><td id="demoGis001">Menunggu</td><td id="demoApproval001">Belum disimulasikan</td><td><button class="btn" type="button" onclick="advanceSyntheticWorkflow('DEMO-TNH-001','document')">1. Dokumen</button> <button class="btn" type="button" onclick="advanceSyntheticWorkflow('DEMO-TNH-001','spatial')">2. Spasial</button> <button class="btn" type="button" onclick="advanceSyntheticWorkflow('DEMO-TNH-001','approval')">3. Persetujuan</button></td></tr>
+      <tr><td><b>DEMO-TNH-002</b></td><td id="demoDoc002">Menunggu</td><td id="demoGis002">Menunggu</td><td id="demoApproval002">Belum disimulasikan</td><td><button class="btn" type="button" onclick="advanceSyntheticWorkflow('DEMO-TNH-002','document')">1. Dokumen</button> <button class="btn" type="button" onclick="advanceSyntheticWorkflow('DEMO-TNH-002','spatial')">2. Spasial</button> <button class="btn" type="button" onclick="advanceSyntheticWorkflow('DEMO-TNH-002','approval')">3. Persetujuan</button></td></tr>
+      <tr><td><b>DEMO-TNH-003</b></td><td id="demoDoc003">Menunggu</td><td id="demoGis003">Menunggu</td><td id="demoApproval003">Belum disimulasikan</td><td><button class="btn" type="button" onclick="advanceSyntheticWorkflow('DEMO-TNH-003','document')">1. Dokumen</button> <button class="btn" type="button" onclick="advanceSyntheticWorkflow('DEMO-TNH-003','spatial')">2. Spasial</button> <button class="btn" type="button" onclick="advanceSyntheticWorkflow('DEMO-TNH-003','approval')">3. Persetujuan</button></td></tr>
+     </tbody></table></div>
+     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px"><b>Jejak aktivitas simulasi</b><button class="btn" type="button" onclick="resetSyntheticWorkflow()">↻ Reset simulasi</button></div>
+     <ol id="syntheticWorkflowLog" style="margin:8px 0 0;padding-left:22px"><li>Belum ada aktivitas simulasi.</li></ol>
+    </div>
+   </div>
    <div class="notice" style="margin:12px 0"><b>Kontrol impor inventaris resmi:</b> Impor CSV pada prototipe browser tidak menulis ke staging Supabase. Untuk mencegah data resmi tersimpan hanya di perangkat, gunakan template dan lakukan rekonsiliasi melalui proses impor terkontrol. Data resmi belum dianggap masuk register pusat sebelum transaksi server berhasil.</div><div class="actions" style="margin:10px 0"><button class="btn" type="button" onclick="downloadInventoryTemplate()">⇩ Unduh template inventaris resmi</button></div>
    <div class="toolbar"><input id="searchParcel" placeholder="Cari ID, nama bidang, lokasi…"><select id="filterStatus"><option value="">Semua status</option><option>Belum diverifikasi</option><option>Terverifikasi</option><option>Perlu tindak lanjut</option></select><select id="filterCampus"><option value="">Semua lokasi</option></select></div>
    <div class="card"><div class="tablewrap"><table><thead><tr><th>ID bidang</th><th>Nama / lokasi</th><th>Perolehan</th><th>Luas (m²)</th><th>Status</th><th>Geometri</th><th>Aksi</th></tr></thead><tbody id="parcelRows"></tbody></table></div><div id="emptyRegistry" class="empty"><b>Register masih kosong</b>Masukkan data dari dokumen resmi atau impor setelah proses validasi.</div></div>
@@ -800,6 +813,26 @@ window.saveDocument=async function(){try{cloudNeedRole(['super_admin','asset_man
 async function cloudSaveGeometry(parcelCode,geometry){try{cloudNeedRole(['super_admin','gis_editor']);const p=state.parcels.find(x=>x.id===parcelCode);if(!p)throw Error('Bidang tidak ditemukan.');const {data:old,error:readErr}=await ilmsClient.from('parcel_geometries').select('id').eq('parcel_id',p._dbId).eq('is_current',true).maybeSingle();if(readErr)throw readErr;if(old){const {error}=await ilmsClient.from('parcel_geometries').update({geom:geometry,created_by:ilmsUser.id}).eq('id',old.id);if(error)throw error}else{const {error}=await ilmsClient.from('parcel_geometries').insert({parcel_id:p._dbId,geom:geometry,source_method:'Digitasi/GeoJSON; perlu validasi sumber',source_crs:'EPSG:4326',created_by:ilmsUser.id});if(error)throw error;}await cloudReload();toast('Geometri tersimpan di PostGIS.')}catch(e){toast('Geometri tidak tersimpan di server: '+e.message)}}
 async function cloudDeleteGeometry(parcelCode){try{cloudNeedRole(['super_admin','gis_editor']);const p=state.parcels.find(x=>x.id===parcelCode);if(!p)return;const {error}=await ilmsClient.from('parcel_geometries').update({is_current:false}).eq('parcel_id',p._dbId).eq('is_current',true);if(error)throw error;await cloudReload();toast('Geometri dihapus dari PostGIS.')}catch(e){toast('Gagal menghapus geometri: '+e.message)}}
 $('cloudLoginOpen').addEventListener('click',()=>{$('cloudAuthModal').classList.add('open');cloudAuthMessage('Masuk untuk mengakses fitur institusional.')});$('cloudAuthClose').addEventListener('click',()=>$('cloudAuthModal').classList.remove('open'));$('cloudForgotPassword').addEventListener('click',cloudForgotPassword);$('cloudSignIn').addEventListener('click',cloudSignIn);$('cloudSignUp').addEventListener('click',cloudSignUp);$('cloudSignOut').addEventListener('click',cloudSignOut);$('cloudAuthSignOut').addEventListener('click',cloudSignOut);$('cloudAuthForm').addEventListener('submit',e=>{e.preventDefault();cloudSignIn()});
+const syntheticWorkflowState={};
+function advanceSyntheticWorkflow(id,step){
+ const s=syntheticWorkflowState[id]||(syntheticWorkflowState[id]={document:false,spatial:false,approval:false});
+ if(step==='document'){s.document=true;}
+ else if(step==='spatial'){if(!s.document){toast('Jalankan simulasi pemeriksaan dokumen terlebih dahulu.');return;}s.spatial=true;}
+ else if(step==='approval'){if(!s.document||!s.spatial){toast('Simulasikan pemeriksaan dokumen dan spasial terlebih dahulu.');return;}s.approval=true;}
+ const n=id.slice(-3);
+ document.getElementById('demoDoc'+n).textContent=s.document?'Selesai (simulasi)':'Menunggu';
+ document.getElementById('demoGis'+n).textContent=s.spatial?'Selesai (simulasi)':'Menunggu';
+ document.getElementById('demoApproval'+n).textContent=s.approval?'Alur demo selesai — bukan verifikasi resmi':'Belum disimulasikan';
+ const labels={document:'pemeriksaan dokumen',spatial:'pemeriksaan spasial',approval:'persetujuan simulasi'};
+ const log=document.getElementById('syntheticWorkflowLog');
+ if(log.children.length===1&&log.children[0].textContent==='Belum ada aktivitas simulasi.')log.innerHTML='';
+ const li=document.createElement('li');li.textContent=id+' — '+labels[step]+' dijalankan (simulasi lokal).';log.appendChild(li);
+}
+function resetSyntheticWorkflow(){
+ Object.keys(syntheticWorkflowState).forEach(k=>delete syntheticWorkflowState[k]);
+ ['001','002','003'].forEach(n=>{document.getElementById('demoDoc'+n).textContent='Menunggu';document.getElementById('demoGis'+n).textContent='Menunggu';document.getElementById('demoApproval'+n).textContent='Belum disimulasikan';});
+ document.getElementById('syntheticWorkflowLog').innerHTML='<li>Belum ada aktivitas simulasi.</li>';
+}
 window.cloudReload=cloudReload;
 window.addEventListener('load',()=>{cloudStart()});
 </script>
