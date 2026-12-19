@@ -113,6 +113,22 @@
     <div class="card" style="padding:16px"><h2>Keputusan yang dimohonkan</h2><ol><li>Persetujuan prinsip pengembangan UINIB-ILMS.</li><li>Penunjukan liaison pengelola BMN dan bagian hukum.</li><li>Mandat inventarisasi seluruh lokasi tanah UINIB.</li><li>Penetapan klasifikasi akses data dan dokumen.</li><li>Persetujuan pilot setelah data resmi tersedia.</li></ol></div>
     <div class="card" style="padding:16px"><h2>Prinsip pengendalian</h2><ul><li>Data sumber tidak diubah oleh pengembang.</li><li>Data belum diverifikasi tidak diberi label terverifikasi.</li><li>Peta referensi bukan bukti hak atau batas kadastral.</li><li>Perubahan register harus disetujui pejabat berwenang.</li><li>Dokumen sensitif hanya untuk pengguna berhak.</li></ul></div>
    </div>
+   <div class="card" id="syntheticDecisionSupport" style="padding:16px;margin:14px 0;border:1px solid #b8d8d3">
+    <div class="cardhead"><div><div class="eyebrow">DEMONSTRATION ONLY · DECISION SUPPORT</div><h2>Executive Decision Support</h2><p>Daftar keputusan dan tindak lanjut berdasarkan skenario fiktif. Bukan rekomendasi atas aset atau kondisi aktual UINIB.</p></div><span class="status pending">DEMO ONLY</span></div>
+    <div class="notice"><b>Batas penggunaan.</b> Semua isu, penanggung jawab, tenggat, dan bukti pada tabel ini merupakan contoh. Tidak ada disposisi resmi, persetujuan pimpinan, atau perubahan status aset yang dibuat oleh panel ini.</div>
+    <div class="toolbar" style="margin:12px 0">
+     <select id="decisionFilterPriority" aria-label="Filter prioritas"><option value="">Semua prioritas</option><option value="Tinggi">Tinggi</option><option value="Sedang">Sedang</option><option value="Rendah">Rendah</option></select>
+     <select id="decisionFilterStatus" aria-label="Filter status"><option value="">Semua status demo</option><option value="Belum dimulai">Belum dimulai</option><option value="Dalam simulasi">Dalam simulasi</option><option value="Selesai (demo)">Selesai (demo)</option></select>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>Keputusan / isu</th><th>Prioritas</th><th>Penanggung jawab contoh</th><th>Bukti yang diperlukan</th><th>Tenggat contoh</th><th>Status simulasi</th><th>Aksi demo</th></tr></thead><tbody id="syntheticDecisionRows">
+     <tr><td><b>DEC-DEMO-01</b><br>Tetapkan koordinator inventaris</td><td><span class="status restricted">Tinggi</span></td><td>WR II / pimpinan terkait</td><td>Mandat atau surat penugasan</td><td>Hari 1–5</td><td id="decisionStatus01">Belum dimulai</td><td><button class="btn" type="button" onclick="updateSyntheticDecision('DEC-DEMO-01','Dalam simulasi')">Mulai</button> <button class="btn" type="button" onclick="updateSyntheticDecision('DEC-DEMO-01','Selesai (demo)')">Selesai demo</button></td></tr>
+     <tr><td><b>DEC-DEMO-02</b><br>Rekonsiliasi inventaris dan dokumen</td><td><span class="status restricted">Tinggi</span></td><td>Koordinator BMN / unit hukum</td><td>Daftar inventaris dan indeks dokumen resmi</td><td>Hari 6–15</td><td id="decisionStatus02">Belum dimulai</td><td><button class="btn" type="button" onclick="updateSyntheticDecision('DEC-DEMO-02','Dalam simulasi')">Mulai</button> <button class="btn" type="button" onclick="updateSyntheticDecision('DEC-DEMO-02','Selesai (demo)')">Selesai demo</button></td></tr>
+     <tr><td><b>DEC-DEMO-03</b><br>Verifikasi spasial pilot</td><td><span class="status pending">Sedang</span></td><td>Tim GIS / unit lokasi</td><td>Peta ukur, sumber koordinat, metode dan tanggal survei</td><td>Hari 16–25</td><td id="decisionStatus03">Belum dimulai</td><td><button class="btn" type="button" onclick="updateSyntheticDecision('DEC-DEMO-03','Dalam simulasi')">Mulai</button> <button class="btn" type="button" onclick="updateSyntheticDecision('DEC-DEMO-03','Selesai (demo)')">Selesai demo</button></td></tr>
+     <tr><td><b>DEC-DEMO-04</b><br>Evaluasi hasil pilot</td><td><span class="status pending">Sedang</span></td><td>Tim lintas unit / pengawasan</td><td>Matriks temuan, audit trail, dan laporan evaluasi</td><td>Hari 26–30</td><td id="decisionStatus04">Belum dimulai</td><td><button class="btn" type="button" onclick="updateSyntheticDecision('DEC-DEMO-04','Dalam simulasi')">Mulai</button> <button class="btn" type="button" onclick="updateSyntheticDecision('DEC-DEMO-04','Selesai (demo)')">Selesai demo</button></td></tr>
+    </tbody></table></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px"><b>Catatan aktivitas keputusan demo</b><button class="btn" type="button" onclick="resetSyntheticDecisions()">↻ Reset status demo</button></div>
+    <ol id="syntheticDecisionLog" style="margin:8px 0 0;padding-left:22px"><li>Belum ada perubahan status simulasi.</li></ol>
+   </div>
    <div class="card" id="syntheticExecutiveRisk" style="padding:16px;margin:14px 0;border:1px solid #ead8a7">
     <div class="cardhead"><div><div class="eyebrow">DEMONSTRATION ONLY · SYNTHETIC DATA</div><h2>Executive Risk Dashboard</h2><p>Ringkasan contoh untuk membantu pimpinan membaca isu administratif dan spasial. Angka bersifat fiktif dan indikator dapat saling tumpang tindih.</p></div><span class="status pending">DEMO ONLY</span></div>
     <div class="notice"><b>Data simulasi, bukan temuan audit.</b> Tidak menggambarkan kondisi aset UINIB. Angka tidak boleh dikutip sebagai baseline, laporan BMN, atau dasar keputusan aktual.</div>
@@ -841,6 +857,7 @@ async function cloudOpenDocument(id){try{cloudNeedRole(['super_admin','asset_man
 window.saveDocument=async function(){try{cloudNeedRole(['super_admin','asset_manager','legal_verifier']);const f=$('docForm');if(!f.reportValidity())return;const d=Object.fromEntries(new FormData(f));const p=state.parcels.find(x=>x.id===d.parcelId);if(!p)throw Error('Pilih ID bidang yang sudah terdaftar.');const file=$('docUploadFile')?.files?.[0];let path=d.storageRef?.trim()||'';if(file){if(file.size>20*1024*1024)throw Error('Ukuran maksimum file 20 MB.');if(!['application/pdf','image/jpeg','image/png'].includes(file.type))throw Error('Format yang diizinkan: PDF, JPG, PNG.');const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');path=p._dbId+'/'+crypto.randomUUID()+'-'+safe;const up=await ilmsClient.storage.from('land-legal-documents').upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;}if(!path)throw Error('Isi referensi arsip privat atau unggah berkas.');const row={parcel_id:p._dbId,document_type:d.type,document_number:d.ref||null,issue_date:d.date||null,storage_path:path,classification:'confidential',uploaded_by:ilmsUser.id};const {error}=await ilmsClient.from('legal_documents').insert(row);if(error){if(file)await ilmsClient.storage.from('land-legal-documents').remove([path]);throw error;}closeModal('docModal');await cloudReload();toast('Metadata dokumen tersimpan di Supabase.')}catch(e){toast('Gagal menyimpan dokumen: '+e.message)}};
 async function cloudSaveGeometry(parcelCode,geometry){try{cloudNeedRole(['super_admin','gis_editor']);const p=state.parcels.find(x=>x.id===parcelCode);if(!p)throw Error('Bidang tidak ditemukan.');const {data:old,error:readErr}=await ilmsClient.from('parcel_geometries').select('id').eq('parcel_id',p._dbId).eq('is_current',true).maybeSingle();if(readErr)throw readErr;if(old){const {error}=await ilmsClient.from('parcel_geometries').update({geom:geometry,created_by:ilmsUser.id}).eq('id',old.id);if(error)throw error}else{const {error}=await ilmsClient.from('parcel_geometries').insert({parcel_id:p._dbId,geom:geometry,source_method:'Digitasi/GeoJSON; perlu validasi sumber',source_crs:'EPSG:4326',created_by:ilmsUser.id});if(error)throw error;}await cloudReload();toast('Geometri tersimpan di PostGIS.')}catch(e){toast('Geometri tidak tersimpan di server: '+e.message)}}
 async function cloudDeleteGeometry(parcelCode){try{cloudNeedRole(['super_admin','gis_editor']);const p=state.parcels.find(x=>x.id===parcelCode);if(!p)return;const {error}=await ilmsClient.from('parcel_geometries').update({is_current:false}).eq('parcel_id',p._dbId).eq('is_current',true);if(error)throw error;await cloudReload();toast('Geometri dihapus dari PostGIS.')}catch(e){toast('Gagal menghapus geometri: '+e.message)}}
+$('decisionFilterPriority').addEventListener('change',filterSyntheticDecisions);$('decisionFilterStatus').addEventListener('change',filterSyntheticDecisions);
 $('cloudLoginOpen').addEventListener('click',()=>{$('cloudAuthModal').classList.add('open');cloudAuthMessage('Masuk untuk mengakses fitur institusional.')});$('cloudAuthClose').addEventListener('click',()=>$('cloudAuthModal').classList.remove('open'));$('cloudForgotPassword').addEventListener('click',cloudForgotPassword);$('cloudSignIn').addEventListener('click',cloudSignIn);$('cloudSignUp').addEventListener('click',cloudSignUp);$('cloudSignOut').addEventListener('click',cloudSignOut);$('cloudAuthSignOut').addEventListener('click',cloudSignOut);$('cloudAuthForm').addEventListener('submit',e=>{e.preventDefault();cloudSignIn()});
 const syntheticWorkflowState={};
 function advanceSyntheticWorkflow(id,step){
@@ -861,6 +878,33 @@ function resetSyntheticWorkflow(){
  Object.keys(syntheticWorkflowState).forEach(k=>delete syntheticWorkflowState[k]);
  ['001','002','003'].forEach(n=>{document.getElementById('demoDoc'+n).textContent='Menunggu';document.getElementById('demoGis'+n).textContent='Menunggu';document.getElementById('demoApproval'+n).textContent='Belum disimulasikan';});
  document.getElementById('syntheticWorkflowLog').innerHTML='<li>Belum ada aktivitas simulasi.</li>';
+}
+const syntheticDecisionState={'DEC-DEMO-01':'Belum dimulai','DEC-DEMO-02':'Belum dimulai','DEC-DEMO-03':'Belum dimulai','DEC-DEMO-04':'Belum dimulai'};
+function updateSyntheticDecision(id,status){
+ if(!Object.prototype.hasOwnProperty.call(syntheticDecisionState,id))return;
+ syntheticDecisionState[id]=status;
+ const n=id.slice(-2);
+ const cell=document.getElementById('decisionStatus'+n);
+ if(cell)cell.textContent=status;
+ const log=document.getElementById('syntheticDecisionLog');
+ if(log.children.length===1&&log.children[0].textContent==='Belum ada perubahan status simulasi.')log.innerHTML='';
+ const li=document.createElement('li');li.textContent=id+' — status diubah menjadi '+status+' (simulasi lokal).';log.appendChild(li);
+ filterSyntheticDecisions();
+}
+function filterSyntheticDecisions(){
+ const priority=document.getElementById('decisionFilterPriority')?.value||'';
+ const status=document.getElementById('decisionFilterStatus')?.value||'';
+ document.querySelectorAll('#syntheticDecisionRows tr').forEach(row=>{
+  const p=row.cells[1]?.textContent.trim()||'';
+  const s=row.cells[5]?.textContent.trim()||'';
+  row.style.display=(!priority||p.includes(priority))&&(!status||s===status)?'':'none';
+ });
+}
+function resetSyntheticDecisions(){
+ Object.keys(syntheticDecisionState).forEach(id=>syntheticDecisionState[id]='Belum dimulai');
+ ['01','02','03','04'].forEach(n=>{const e=document.getElementById('decisionStatus'+n);if(e)e.textContent='Belum dimulai';});
+ document.getElementById('syntheticDecisionLog').innerHTML='<li>Belum ada perubahan status simulasi.</li>';
+ filterSyntheticDecisions();
 }
 window.cloudReload=cloudReload;
 window.addEventListener('load',()=>{cloudStart()});
