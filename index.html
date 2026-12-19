@@ -131,6 +131,22 @@
   </section>
   <section class="page" id="page-registry">
    <div class="heading"><div><div class="eyebrow">Institutional asset register</div><h1>Land Registry</h1><p>Register induk bidang tanah lintas lokasi dengan identitas, asal perolehan, penggunaan, verifikasi, dan referensi spasial.</p></div><div class="actions"><button class="btn" onclick="exportCSV()">⇩ Ekspor CSV</button><button class="btn" onclick="document.getElementById('csvFile').click()">⇧ Impor CSV</button><input id="csvFile" type="file" accept=".csv,text/csv" hidden><button class="btn primary" onclick="openParcel()">＋ Tambah bidang</button></div></div>
+   <div class="card" id="syntheticRegistryDemo" style="margin:14px 0;border:1px solid #ead8a7">
+    <div class="cardhead"><div><h3>Data demonstrasi — register sintetis</h3><small style="color:#8a6b25">Terpisah dari register institusional • tidak disimpan ke Supabase</small></div><span class="status pending">DEMO ONLY</span></div>
+    <div class="cardbody">
+     <div class="notice" style="margin:0 0 12px"><b>DATA FIKTIF.</b> Baris berikut hanya contoh untuk memperlihatkan tampilan Land Registry. Tidak mewakili aset, lokasi, luas, status hukum, atau dokumen UINIB. Tidak dapat diedit, dihapus, diekspor sebagai inventaris resmi, atau dipakai untuk keputusan aktual.</div>
+     <div class="grid kpis" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px">
+      <div class="kpi" style="border:1px solid var(--line);border-radius:10px"><div class="label">Bidang contoh</div><div class="value">24</div><div class="sub">Jumlah dataset sintetis</div></div>
+      <div class="kpi" style="border:1px solid var(--line);border-radius:10px"><div class="label">Luas contoh</div><div class="value">18,6 ha</div><div class="sub">Agregat fiktif</div></div>
+      <div class="kpi" style="border:1px solid var(--line);border-radius:10px"><div class="label">Sampel ditampilkan</div><div class="value">3</div><div class="sub">Dari 24 bidang simulasi</div></div>
+     </div>
+     <div class="tablewrap"><table><thead><tr><th>ID demonstrasi</th><th>Lokasi fiktif</th><th>Luas simulasi</th><th>Perolehan contoh</th><th>Status demo</th></tr></thead><tbody>
+      <tr><td><b>DEMO-TNH-001</b></td><td>Lokasi Kampus A (fiktif)</td><td>12.000 m²</td><td>Contoh pembelian</td><td><span class="status pending">Belum diverifikasi</span></td></tr>
+      <tr><td><b>DEMO-TNH-002</b></td><td>Lokasi Kampus B (fiktif)</td><td>8.500 m²</td><td>Contoh hibah</td><td><span class="status restricted">Perlu pemeriksaan</span></td></tr>
+      <tr><td><b>DEMO-TNH-003</b></td><td>Lokasi Hibah C (fiktif)</td><td>4.000 m²</td><td>Contoh perolehan</td><td><span class="status pending">Dokumen simulasi belum lengkap</span></td></tr>
+     </tbody></table></div>
+    </div>
+   </div>
    <div class="notice" style="margin:12px 0"><b>Kontrol impor inventaris resmi:</b> Impor CSV pada prototipe browser tidak menulis ke staging Supabase. Untuk mencegah data resmi tersimpan hanya di perangkat, gunakan template dan lakukan rekonsiliasi melalui proses impor terkontrol. Data resmi belum dianggap masuk register pusat sebelum transaksi server berhasil.</div><div class="actions" style="margin:10px 0"><button class="btn" type="button" onclick="downloadInventoryTemplate()">⇩ Unduh template inventaris resmi</button></div>
    <div class="toolbar"><input id="searchParcel" placeholder="Cari ID, nama bidang, lokasi…"><select id="filterStatus"><option value="">Semua status</option><option>Belum diverifikasi</option><option>Terverifikasi</option><option>Perlu tindak lanjut</option></select><select id="filterCampus"><option value="">Semua lokasi</option></select></div>
    <div class="card"><div class="tablewrap"><table><thead><tr><th>ID bidang</th><th>Nama / lokasi</th><th>Perolehan</th><th>Luas (m²)</th><th>Status</th><th>Geometri</th><th>Aksi</th></tr></thead><tbody id="parcelRows"></tbody></table></div><div id="emptyRegistry" class="empty"><b>Register masih kosong</b>Masukkan data dari dokumen resmi atau impor setelah proses validasi.</div></div>
