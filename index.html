@@ -104,6 +104,29 @@
     <div class="card" style="padding:16px"><h2>Keputusan yang dimohonkan</h2><ol><li>Persetujuan prinsip pengembangan UINIB-ILMS.</li><li>Penunjukan liaison pengelola BMN dan bagian hukum.</li><li>Mandat inventarisasi seluruh lokasi tanah UINIB.</li><li>Penetapan klasifikasi akses data dan dokumen.</li><li>Persetujuan pilot setelah data resmi tersedia.</li></ol></div>
     <div class="card" style="padding:16px"><h2>Prinsip pengendalian</h2><ul><li>Data sumber tidak diubah oleh pengembang.</li><li>Data belum diverifikasi tidak diberi label terverifikasi.</li><li>Peta referensi bukan bukti hak atau batas kadastral.</li><li>Perubahan register harus disetujui pejabat berwenang.</li><li>Dokumen sensitif hanya untuk pengguna berhak.</li></ul></div>
    </div>
+   <div class="card" style="padding:16px;margin:14px 0">
+    <div class="eyebrow">DEMONSTRATION ONLY · SYNTHETIC DATA</div><h2>Simulasi Executive Asset Portfolio</h2>
+    <p>Seluruh angka dan identitas di panel ini dibuat fiktif untuk demonstrasi alur analitik. Bukan data, estimasi, atau pernyataan mengenai aset UINIB.</p>
+    <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0">
+     <div class="card" style="padding:12px"><div class="eyebrow">Simulasi bidang</div><h2>24</h2><small>Dataset fiktif</small></div>
+     <div class="card" style="padding:12px"><div class="eyebrow">Simulasi luas</div><h2>18,6 ha</h2><small>Dataset fiktif</small></div>
+     <div class="card" style="padding:12px"><div class="eyebrow">Perlu pemeriksaan</div><h2>7</h2><small>Dataset fiktif</small></div>
+     <div class="card" style="padding:12px"><div class="eyebrow">Dokumen belum lengkap</div><h2>5</h2><small>Dataset fiktif</small></div>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>ID demonstrasi</th><th>Lokasi fiktif</th><th>Luas simulasi</th><th>Contoh kondisi</th><th>Status demonstrasi</th></tr></thead><tbody>
+     <tr><td>DEMO-TNH-001</td><td>Lokasi Kampus A (fiktif)</td><td>12.000 m²</td><td>Dokumen contoh lengkap</td><td><span class="pill">Perlu review</span></td></tr>
+     <tr><td>DEMO-TNH-002</td><td>Lokasi Kampus B (fiktif)</td><td>8.500 m²</td><td>Contoh selisih luas</td><td><span class="pill">Perlu rekonsiliasi</span></td></tr>
+     <tr><td>DEMO-TNH-003</td><td>Lokasi Hibah C (fiktif)</td><td>4.000 m²</td><td>Contoh dokumen belum lengkap</td><td><span class="pill">Perlu tindak lanjut</span></td></tr>
+    </tbody></table></div>
+    <div class="notice" style="margin-top:12px"><b>Peringatan data:</b> Dataset sintetis ini hanya memperlihatkan tampilan dan alur kerja. Jangan digunakan untuk laporan resmi, penilaian aset, peta kepemilikan, atau pengambilan keputusan aktual.</div>
+   </div>
+   <div class="card" style="padding:16px;margin:14px 0"><h2>Arsitektur demonstrasi</h2><div class="tablewrap"><table><thead><tr><th>Lapisan</th><th>Komponen</th><th>Fungsi</th></tr></thead><tbody>
+    <tr><td>Presentasi</td><td>Web dashboard</td><td>Executive overview, peta, register, laporan</td></tr>
+    <tr><td>Aplikasi</td><td>Role-based workflows</td><td>Staging, validasi, rekonsiliasi, persetujuan</td></tr>
+    <tr><td>Data</td><td>Supabase PostgreSQL / PostGIS</td><td>Register, geometri, audit trail</td></tr>
+    <tr><td>Dokumen</td><td>Private object storage</td><td>Penyimpanan bukti legal dengan akses terbatas</td></tr>
+    <tr><td>Pengawasan</td><td>Audit & governance</td><td>Log aktivitas, persetujuan, pelaporan</td></tr>
+   </tbody></table></div></div>
    <div class="notice"><b>Catatan:</b> Halaman ini merupakan rancangan tata kelola untuk pembahasan internal. Tidak menampilkan jumlah bidang, luas total, nilai BMN, maupun status sertifikasi karena data resmi belum tersedia.</div>
   </section>
   <section class="page" id="page-registry">
