@@ -34,6 +34,7 @@
   <button class="active" data-page="overview"><span class="ico">▦</span>Executive Overview</button>
   <button data-page="gis"><span class="ico">⌖</span>GIS & Digital Twin</button>
   <button data-page="registry"><span class="ico">▤</span>Land Registry</button>
+  <button data-page="bmn"><span class="ico">▣</span>BMN Strategy</button>
   <button data-page="documents"><span class="ico">▧</span>Legal Documents</button>
   <button data-page="analytics"><span class="ico">◫</span>Spatial Analytics</button>
   <button data-page="governance"><span class="ico">◎</span>Governance & Audit</button>
@@ -82,6 +83,28 @@
     </div>
    </div>
    <p class="footnote">Register dan geometri institusional tersimpan pada Supabase/PostGIS sesuai hak akses. Basemap OpenStreetMap hanya untuk orientasi dan bukan bukti kadastral.</p>
+  </section>
+  <section class="page" id="page-bmn">
+   <div class="heading"><div><div class="eyebrow">Executive governance workspace</div><h1>BMN & Land Asset Protection</h1><p>Ruang persiapan kebijakan, tata kelola, dan rencana rekonsiliasi aset tanah UIN Imam Bonjol Padang. Halaman ini tidak memerlukan unggahan dokumen dan tidak mengubah register aset.</p></div></div>
+   <div class="notice" style="margin:12px 0"><b>Mode persiapan pimpinan.</b> Dashboard ini belum diserahkan atau dioperasikan secara resmi oleh pimpinan. Seluruh panel di bawah adalah kerangka kerja dan indikator yang menunggu mandat serta data resmi. Tidak ada angka aset yang diasumsikan.</div>
+   <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0">
+    <div class="card" style="padding:16px"><div class="eyebrow">Mandat kelembagaan</div><h3>Belum ditetapkan</h3><p>Menunggu arahan WR II dan penunjukan koordinator lintas unit.</p></div>
+    <div class="card" style="padding:16px"><div class="eyebrow">Data BMN / KIB A</div><h3>Belum diterima</h3><p>Belum ada data inventaris resmi yang menjadi dasar rekonsiliasi.</p></div>
+    <div class="card" style="padding:16px"><div class="eyebrow">Dokumen legal</div><h3>Menunggu akses resmi</h3><p>Verifikasi sertifikat, hibah, dan dokumen perolehan dilakukan unit berwenang.</p></div>
+    <div class="card" style="padding:16px"><div class="eyebrow">Verifikasi spasial</div><h3>Belum dimulai</h3><p>Pemetaan bidang hanya menggunakan peta ukur atau koordinat yang dapat dipertanggungjawabkan.</p></div>
+   </div>
+   <div class="card" style="padding:16px;margin:12px 0"><h2>Rencana kerja pimpinan</h2><div class="tablewrap"><table><thead><tr><th>Tahap</th><th>Penanggung jawab utama</th><th>Hasil yang diharapkan</th><th>Status</th></tr></thead><tbody>
+    <tr><td>1. Mandat dan tim</td><td>WR II</td><td>Surat tugas, struktur tim, dan kewenangan akses data</td><td><span class="pill">Menunggu arahan</span></td></tr>
+    <tr><td>2. Konsolidasi inventaris</td><td>Pengelola BMN</td><td>Daftar KIB A, NUP, kode barang, dan riwayat mutasi</td><td><span class="pill">Belum dimulai</span></td></tr>
+    <tr><td>3. Pemeriksaan legal</td><td>Bagian hukum / pengelola BMN</td><td>Indeks sertifikat, hibah, dan dokumen pendukung</td><td><span class="pill">Belum dimulai</span></td></tr>
+    <tr><td>4. Verifikasi lapangan & GIS</td><td>Tim teknis dan unit lokasi</td><td>Lokasi, batas, luas, kondisi penguasaan, bukti survei</td><td><span class="pill">Belum dimulai</span></td></tr>
+    <tr><td>5. Rekonsiliasi & laporan</td><td>Tim lintas unit</td><td>Daftar perbedaan, risiko, dan rekomendasi tindak lanjut</td><td><span class="pill">Belum dimulai</span></td></tr>
+   </tbody></table></div></div>
+   <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0">
+    <div class="card" style="padding:16px"><h2>Keputusan yang dimohonkan</h2><ol><li>Persetujuan prinsip pengembangan UINIB-ILMS.</li><li>Penunjukan liaison pengelola BMN dan bagian hukum.</li><li>Mandat inventarisasi seluruh lokasi tanah UINIB.</li><li>Penetapan klasifikasi akses data dan dokumen.</li><li>Persetujuan pilot setelah data resmi tersedia.</li></ol></div>
+    <div class="card" style="padding:16px"><h2>Prinsip pengendalian</h2><ul><li>Data sumber tidak diubah oleh pengembang.</li><li>Data belum diverifikasi tidak diberi label terverifikasi.</li><li>Peta referensi bukan bukti hak atau batas kadastral.</li><li>Perubahan register harus disetujui pejabat berwenang.</li><li>Dokumen sensitif hanya untuk pengguna berhak.</li></ul></div>
+   </div>
+   <div class="notice"><b>Catatan:</b> Halaman ini merupakan rancangan tata kelola untuk pembahasan internal. Tidak menampilkan jumlah bidang, luas total, nilai BMN, maupun status sertifikasi karena data resmi belum tersedia.</div>
   </section>
   <section class="page" id="page-registry">
    <div class="heading"><div><div class="eyebrow">Institutional asset register</div><h1>Land Registry</h1><p>Register induk bidang tanah lintas lokasi dengan identitas, asal perolehan, penggunaan, verifikasi, dan referensi spasial.</p></div><div class="actions"><button class="btn" onclick="exportCSV()">⇩ Ekspor CSV</button><button class="btn" onclick="document.getElementById('csvFile').click()">⇧ Impor CSV</button><input id="csvFile" type="file" accept=".csv,text/csv" hidden><button class="btn primary" onclick="openParcel()">＋ Tambah bidang</button></div></div>
