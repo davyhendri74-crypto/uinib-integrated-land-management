@@ -94,11 +94,15 @@
      </div>
      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
       <button class="btn primary" type="button" onclick="saveCampusBoundaryDraft()">Simpan draft lokal</button>
+      <button class="btn" type="button" onclick="saveCampusBoundaryToCloud()">Simpan draft ke Supabase</button>
+      <button class="btn" type="button" onclick="validateCampusBoundaryCloud()">Validasi topologi lanjutan</button>
       <button class="btn" type="button" onclick="exportCampusBoundaryDraft()">Ekspor GeoJSON</button>
       <button class="btn" type="button" onclick="resetCampusBoundaryDraft()">Reset draft aktif</button>
      </div>
+     <label>Metadata bukti spasial<input id="boundaryEvidenceNotes" class="input" placeholder="Nomor peta, metode, petugas, akurasi, catatan lapangan"></label>
+     <div id="boundaryCloudResult" class="notice" style="margin-top:10px">Draft lokal belum disinkronkan.</div>
      <div id="boundaryDraftList" class="notice">Belum ada draft lokal.</div>
-     <small>Catatan: validasi awal memeriksa tipe, koordinat, ring tertutup, dan jumlah titik. Deteksi self-intersection/overlap lanjutan serta validasi lapangan masih diperlukan.</small>
+     <small>Validasi server menggunakan PostGIS ST_IsValid untuk self-intersection/validitas, serta ST_Intersects untuk overlap antardraft pada kampus yang sama. Gap hanya dapat dihitung jika tersedia poligon batas referensi yang ditetapkan.</small>
     </div>
    </div>
    <div class="card"><div class="cardhead"><h3>Interactive parcel workspace</h3><div class="maptools"><button class="btn" onclick="locatePadang()">Ke Padang</button><button class="btn" onclick="fitAll()">Tampilkan semua bidang</button><button class="btn" onclick="clearSelection()">Reset pilihan</button></div></div><div id="mainMap" class="mapbox"></div><div class="legend"><span><i class="dot" style="background:#168b79"></i>Terverifikasi</span><span><i class="dot" style="background:#d6a64a"></i>Belum diverifikasi</span><span><i class="dot" style="background:#b94b45"></i>Perlu tindak lanjut</span><span class="mapstatus" id="mapStatus">Menyiapkan peta…</span></div></div>
@@ -861,7 +865,7 @@ async function cloudReload(){if(!ilmsClient||!ilmsUser)return;try{ilmsLoading=tr
  state.parcels=(pr.data||[]).map(r=>cloudMapParcel(r,geoMap.get(r.id)));
  state.docs=(docs.data||[]).map(d=>({ref:d.document_number||d.storage_path,type:d.document_type,parcelId:state.parcels.find(p=>p._dbId===d.parcel_id)?.id||'',date:d.issue_date||'',status:'Belum diverifikasi',storageRef:d.storage_path,_dbId:d.id,_parcelDbId:d.parcel_id,_classification:d.classification}));
  state.audit=(aud.data||[]).map(a=>({at:a.created_at,user:a.actor_id||'System',action:a.action,object:(a.table_name||'')+' · '+(a.record_id||''),details:a.details}));
- localStorage.setItem(STORE,JSON.stringify(state));ilmsCloudReady=true;refreshAll();runAssurance();cloudStatus('CONNECTED',true);$('cloudUserPill').textContent=ilmsUser.email;$('settingsCloudUser').value=ilmsUser.email;$('settingsCloudRole').value=ilmsRoles.map(r=>r.role+(r.campus_id?' (kampus terbatas)':' (institusi)')).join(', ')||'Belum ada peran';$('cloudSignOut').style.display='inline-flex';$('cloudDataNotice').innerHTML='<b>Mode institusional aktif.</b> Data diambil dari Supabase dan dibatasi oleh kebijakan RLS sesuai peran akun.';$('cloudAuthModal').classList.remove('open');
+ localStorage.setItem(STORE,JSON.stringify(state));ilmsCloudReady=true;refreshAll();loadCampusBoundaryDraftsCloud();runAssurance();cloudStatus('CONNECTED',true);$('cloudUserPill').textContent=ilmsUser.email;$('settingsCloudUser').value=ilmsUser.email;$('settingsCloudRole').value=ilmsRoles.map(r=>r.role+(r.campus_id?' (kampus terbatas)':' (institusi)')).join(', ')||'Belum ada peran';$('cloudSignOut').style.display='inline-flex';$('cloudDataNotice').innerHTML='<b>Mode institusional aktif.</b> Data diambil dari Supabase dan dibatasi oleh kebijakan RLS sesuai peran akun.';$('cloudAuthModal').classList.remove('open');
  }catch(e){console.error(e);cloudStatus('SYNC ERROR');toast('Sinkronisasi gagal: '+(e.message||e));}finally{ilmsLoading=false}}
 async function cloudStart(){try{if(!window.supabase?.createClient)throw Error('SDK Supabase tidak termuat. Periksa koneksi internet/CDN.');ilmsClient=window.supabase.createClient(ILMS_SUPABASE_URL,ILMS_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});cloudStatus('READY');const {data:{session},error}=await ilmsClient.auth.getSession();if(error)throw error;if(session){await cloudAcceptSession(session)}else{$('cloudAuthModal').classList.remove('open');$('cloudLoginOpen').style.display='inline-flex';$('cloudUserPill').textContent='Pengunjung publik';cloudAuthMessage('Mode pengunjung publik aktif. Masuk untuk fitur institusional.')};ilmsClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{if(session)cloudAcceptSession(session);else{ilmsUser=null;ilmsRoles=[];ilmsCloudReady=false;$('cloudAuthModal').classList.remove('open');$('cloudSignOut').style.display='none';$('cloudLoginOpen').style.display='inline-flex';$('cloudUserPill').textContent='Pengunjung publik';cloudStatus('PUBLIC MODE')}},0)})}catch(e){console.error(e);cloudStatus('UNAVAILABLE');cloudAuthMessage('Koneksi belum siap: '+e.message,true)}}
 async function cloudAcceptSession(session){ilmsUser=session.user;const {data,error}=await ilmsClient.from('user_roles').select('id,role,campus_id').eq('user_id',ilmsUser.id);if(error){cloudAuthMessage('Akun masuk, tetapi pemeriksaan peran gagal: '+error.message,true);return}ilmsRoles=data||[];if(!ilmsRoles.length){cloudStatus('NO ROLE');$('cloudAuthModal').classList.add('open');cloudAuthMessage('Akun berhasil masuk, tetapi belum memiliki peran UINIB-ILMS. Hubungi super admin untuk penetapan role. User ID: '+ilmsUser.id,true);$('cloudUserPill').textContent=ilmsUser.email;return}await cloudReload()}
@@ -926,6 +930,49 @@ function resetCampusBoundaryDraft(){
  activeCampusBoundaryDraft=null;
  ['boundaryDraftArea','boundaryDraftPerimeter'].forEach(id=>$(id).textContent='—');
  $('boundaryDraftValidation').textContent='Belum ada';
+}
+async function saveCampusBoundaryToCloud(){
+ if(!activeCampusBoundaryDraft){toast('Gambar poligon terlebih dahulu.');return}
+ if(!ilmsCloudReady||!ilmsUser){toast('Login institusional diperlukan.');return}
+ const name=$('boundaryDraftName').value.trim(),source=$('boundaryDraftSource').value.trim(),date=$('boundaryDraftDate').value;
+ if(!name||!source||!date){toast('Isi nama draft, sumber, dan tanggal digitasi.');return}
+ const localIssues=validateParcelGeometry(activeCampusBoundaryDraft.geometry,1,'DRAFT-AKTIF');
+ if(localIssues.length){toast('Perbaiki validasi dasar sebelum menyimpan ke Supabase.');return}
+ try{
+  cloudNeedRole(['super_admin','gis_editor']);
+  const {data,error}=await ilmsClient.rpc('save_campus_boundary_draft',{
+   p_draft_name:name,p_source_method:source,p_digitized_on:date,
+   p_geometry:activeCampusBoundaryDraft.geometry,p_campus_id:null,
+   p_evidence_metadata:{notes:$('boundaryEvidenceNotes').value.trim(),client:'UINIB-ILMS Campus Boundary Builder',status:'draft'}
+  });
+  if(error)throw error;
+  activeCampusBoundaryDraft.cloudId=data;
+  $('boundaryCloudResult').textContent='Draft tersimpan di Supabase: '+data+' · status draft, belum disetujui.';
+  await loadCampusBoundaryDraftsCloud();
+  toast('Draft kawasan tersimpan di Supabase.');
+ }catch(e){$('boundaryCloudResult').textContent='Gagal menyimpan: '+e.message;toast('Draft tidak tersimpan: '+e.message)}
+}
+async function validateCampusBoundaryCloud(){
+ const id=activeCampusBoundaryDraft?.cloudId;
+ if(!id){toast('Simpan draft ke Supabase terlebih dahulu.');return}
+ try{
+  cloudNeedRole(['super_admin','gis_editor','auditor']);
+  const {data,error}=await ilmsClient.rpc('validate_campus_boundary_draft',{p_draft_id:id});
+  if(error)throw error;
+  const overlaps=Array.isArray(data.overlaps)?data.overlaps:[];
+  const msg='Validitas PostGIS: '+(data.is_valid?'VALID':'TIDAK VALID')+' · Luas '+data.area_ha+' ha · Keliling '+data.perimeter_m+' m · Overlap '+data.overlap_count+' · Gap: belum dievaluasi.';
+  $('boundaryCloudResult').textContent=msg+(data.validity_reason?' · '+data.validity_reason:'')+(overlaps.length?' · Bertampalan dengan: '+overlaps.map(x=>x.name).join(', '):'');
+ }catch(e){toast('Validasi gagal: '+e.message)}
+}
+async function loadCampusBoundaryDraftsCloud(){
+ if(!ilmsCloudReady)return;
+ try{
+  cloudNeedRole(['super_admin','gis_editor','auditor']);
+  const {data,error}=await ilmsClient.from('campus_boundary_drafts').select('id,draft_name,source_method,digitized_on,status,area_m2,perimeter_m,created_at').order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  const el=$('boundaryDraftList');
+  el.innerHTML=data?.length?data.map(d=>'<div style="padding:7px 0;border-bottom:1px solid #e3e9e8"><b>'+esc(d.draft_name)+'</b> · '+esc(d.status)+'<br><small>'+esc(d.source_method)+' · '+Number(d.area_m2||0).toFixed(2)+' m² · '+esc(d.digitized_on)+'</small></div>').join(''):'Belum ada draft tersimpan di cloud.';
+ }catch(e){console.warn('Boundary draft list:',e.message)}
 }
 function cloudSaveGeometry(parcelCode,geometry){try{cloudNeedRole(['super_admin','gis_editor']);const p=state.parcels.find(x=>x.id===parcelCode);if(!p)throw Error('Bidang tidak ditemukan.');const {data:old,error:readErr}=await ilmsClient.from('parcel_geometries').select('id').eq('parcel_id',p._dbId).eq('is_current',true).maybeSingle();if(readErr)throw readErr;if(old){const {error}=await ilmsClient.from('parcel_geometries').update({geom:geometry,created_by:ilmsUser.id}).eq('id',old.id);if(error)throw error}else{const {error}=await ilmsClient.from('parcel_geometries').insert({parcel_id:p._dbId,geom:geometry,source_method:'Digitasi/GeoJSON; perlu validasi sumber',source_crs:'EPSG:4326',created_by:ilmsUser.id});if(error)throw error;}await cloudReload();toast('Geometri tersimpan di PostGIS.')}catch(e){toast('Geometri tidak tersimpan di server: '+e.message)}}
 async function cloudDeleteGeometry(parcelCode){try{cloudNeedRole(['super_admin','gis_editor']);const p=state.parcels.find(x=>x.id===parcelCode);if(!p)return;const {error}=await ilmsClient.from('parcel_geometries').update({is_current:false}).eq('parcel_id',p._dbId).eq('is_current',true);if(error)throw error;await cloudReload();toast('Geometri dihapus dari PostGIS.')}catch(e){toast('Gagal menghapus geometri: '+e.message)}}
