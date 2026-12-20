@@ -836,7 +836,29 @@ function exportEvidenceGraph(){
 
 function exportAdvancedIntelligence(){const r=lastAdvancedReport||runAdvancedIntelligence();download('uinib-ilms-intelligence-v2.9.json',JSON.stringify(r,null,2),'application/json');const rows=[['type','item_a','item_b','detail']];r.spatial_candidates.forEach(x=>rows.push(['spatial_candidate',x.a,x.b,x.warning]));r.orphan_documents.forEach(x=>rows.push(['orphan_document',x.ref,x.parcelId,x.type]));r.unlinked_parcels.forEach(x=>rows.push(['unlinked_parcel',x,'','Tidak ditemukan dokumen terkait']));r.priorities.forEach(x=>rows.push(['priority',x.id,'',x.why.join('; ')]));const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('uinib-ilms-intelligence-v2.9.csv','\ufeff'+csv,'text/csv;charset=utf-8');toast('Laporan intelligence diekspor');}
 
-function init(){refreshAll();initMap('overviewMap',true);initMap('mainMap',false);const ms=document.getElementById('mapStatus');if(ms)ms.textContent=(navigator.onLine?'Koneksi tersedia; peta dasar memerlukan tile eksternal. ':'Offline; register tetap dapat digunakan. ')+state.parcels.filter(p=>p.geometry).length+' geometri lokal';window.addEventListener('online',()=>toast('Koneksi internet tersedia'));window.addEventListener('offline',()=>toast('Offline: data lokal tetap tersedia; basemap tidak tersedia'));}
+function init(){
+ refreshAll();
+ const ms=document.getElementById('mapStatus');
+ const startMaps=()=>{
+  if(!window.L){if(ms)ms.textContent='Pustaka peta belum termuat. Coba muat ulang halaman atau periksa jaringan/CDN.';return}
+  try{
+   if(!maps.overviewMap)initMap('overviewMap',true);
+   if(!maps.mainMap)initMap('mainMap',false);
+   setTimeout(()=>{Object.values(maps).forEach(m=>m&&m.invalidateSize(true));},300);
+   if(ms)ms.textContent=(navigator.onLine?'Peta aktif; menunggu tile OpenStreetMap. ':'Offline; basemap tidak tersedia. ')+state.parcels.filter(p=>p.geometry).length+' geometri bidang.';
+  }catch(e){console.error('GIS initialization failed',e);if(ms)ms.textContent='Peta gagal diinisialisasi: '+(e.message||e);}
+ };
+ if(window.L){startMaps()}else{
+  if(ms)ms.textContent='Memuat pustaka peta cadangan…';
+  const fallback=document.createElement('script');
+  fallback.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';
+  fallback.onload=()=>{const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css';document.head.appendChild(css);startMaps()};
+  fallback.onerror=()=>{if(ms)ms.textContent='Pustaka peta gagal dimuat dari CDN utama dan cadangan. Periksa koneksi internet.'};
+  document.head.appendChild(fallback);
+ }
+ window.addEventListener('online',()=>toast('Koneksi internet tersedia'));
+ window.addEventListener('offline',()=>toast('Offline: data lokal tetap tersedia; basemap tidak tersedia'));
+}
 window.addEventListener('load',init);
 </script>
 
