@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" role="img" aria-labelledby="t d">
+<title id="t">Lambang UIN Imam Bonjol Padang</title><desc id="d">Reproduksi vektor sederhana berdasarkan gambar logo yang diberikan untuk identitas dashboard.</desc>
+<rect width="220" height="220" fill="#fff"/>
+<path d="M110 12 166 52 158 122 110 154 62 122 54 52Z" fill="none" stroke="#9b7a20" stroke-width="9"/>
+<path d="M79 73V56l31-25 31 25v18" fill="none" stroke="#7e171e" stroke-width="10" stroke-linejoin="round"/>
+<path d="M94 79V62l16-13 16 13v17" fill="none" stroke="#7e171e" stroke-width="8"/>
+<path d="M42 78 110 99 178 78 169 132 110 157 51 132Z" fill="none" stroke="#7e171e" stroke-width="10" stroke-linejoin="round"/>
+<path d="M65 94v36m90-36v36M110 101v50" stroke="#9b7a20" stroke-width="5"/>
+<path d="m110 108 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Z" fill="#b48a2c"/>
+<path d="M22 167h176" stroke="#7e171e" stroke-width="2"/>
+<text x="110" y="188" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111">UIN IMAM BONJOL</text>
+<text x="110" y="207" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111">PADANG</text>
+</svg>
