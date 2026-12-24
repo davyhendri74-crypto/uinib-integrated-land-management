@@ -427,7 +427,7 @@ baseTiles.on('tileerror',()=>{
  tileFallbackUsed=true;
  try{map.removeLayer(baseTiles);baseTiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors &copy; CARTO',crossOrigin:true}).addTo(map);const st=document.getElementById('mapStatus');if(st)st.textContent='Basemap alternatif aktif (CARTO); data bidang tetap berasal dari sumber institusi.';}catch(err){console.warn('Basemap fallback failed',err)}
 });
-map.whenReady(()=>setTimeout(()=>map.invalidateSize(true),250));let group=new L.FeatureGroup().addTo(map);maps[id]=map;drawn[id]=group;if(id==='mainMap'){map.on('click',e=>{if(!mobileBoundaryMode)return;L.DomEvent.stop(e);mobileBoundaryPoints.push(e.latlng);renderMobileBoundaryPreview();const s=$('mobileDrawStatus');if(s)s.textContent=mobileBoundaryPoints.length+' titik batas terkumpul.';});}if(!overview){let ctl=new L.Control.Draw({draw:{polyline:false,circle:false,circlemarker:false,marker:true,polygon:{allowIntersection:false,showArea:true},rectangle:true},edit:{featureGroup:group}});map.addControl(ctl);map.on(L.Draw.Event.CREATED,e=>{let layer=e.layer,geometry=layer.toGeoJSON().geometry;if(id==='mainMap'){setActiveCampusBoundaryDraft(geometry,layer);toast('Poligon masuk ke draft aktif. Lengkapi sumber lalu simpan draft.')}else{let idp=prompt('Masukkan ID bidang untuk geometri ini:');if(!idp)return;let p=state.parcels.find(x=>x.id===idp);if(!p){toast('ID belum terdaftar. Daftarkan bidang terlebih dahulu.');return}p.geometry=geometry;addLayerForParcel(idp,layer);refreshAll();if(ilmsCloudReady)cloudSaveGeometry(idp,geometry);else toast('Login diperlukan untuk menyimpan geometri ke server.')}});map.on(L.Draw.Event.EDITED,e=>{e.layers.eachLayer(l=>{let idp=l.feature?.properties?.parcel_id;if(idp){let p=state.parcels.find(x=>x.id===idp);if(p)p.geometry=l.toGeoJSON().geometry}});refreshAll();if(ilmsCloudReady)e.layers.eachLayer(l=>{let idp=l.feature?.properties?.parcel_id;if(idp)cloudSaveGeometry(idp,l.toGeoJSON().geometry)})});map.on(L.Draw.Event.DELETED,e=>{e.layers.eachLayer(l=>{let idp=l.feature?.properties?.parcel_id;if(idp){let p=state.parcels.find(x=>x.id===idp);if(p)p.geometry=null}});refreshAll();if(ilmsCloudReady)e.layers.eachLayer(l=>{let idp=l.feature?.properties?.parcel_id;if(idp)cloudDeleteGeometry(idp)})})}renderMapLayers();return map}
+map.whenReady(()=>setTimeout(()=>map.invalidateSize(true),250));let group=new L.FeatureGroup().addTo(map);maps[id]=map;drawn[id]=group;if(id==='mainMap'){map.on('click',e=>{if(!mobileBoundaryMode)return;mobileBoundaryPoints.push(e.latlng);renderMobileBoundaryPreview();const s=$('mobileDrawStatus');if(s)s.textContent=mobileBoundaryPoints.length+' titik batas terkumpul.';});}if(!overview){let ctl=new L.Control.Draw({draw:{polyline:false,circle:false,circlemarker:false,marker:true,polygon:{allowIntersection:false,showArea:true},rectangle:true},edit:{featureGroup:group}});map.addControl(ctl);map.on(L.Draw.Event.CREATED,e=>{let layer=e.layer,geometry=layer.toGeoJSON().geometry;if(id==='mainMap'){setActiveCampusBoundaryDraft(geometry,layer);toast('Poligon masuk ke draft aktif. Lengkapi sumber lalu simpan draft.')}else{let idp=prompt('Masukkan ID bidang untuk geometri ini:');if(!idp)return;let p=state.parcels.find(x=>x.id===idp);if(!p){toast('ID belum terdaftar. Daftarkan bidang terlebih dahulu.');return}p.geometry=geometry;addLayerForParcel(idp,layer);refreshAll();if(ilmsCloudReady)cloudSaveGeometry(idp,geometry);else toast('Login diperlukan untuk menyimpan geometri ke server.')}});map.on(L.Draw.Event.EDITED,e=>{e.layers.eachLayer(l=>{let idp=l.feature?.properties?.parcel_id;if(idp){let p=state.parcels.find(x=>x.id===idp);if(p)p.geometry=l.toGeoJSON().geometry}});refreshAll();if(ilmsCloudReady)e.layers.eachLayer(l=>{let idp=l.feature?.properties?.parcel_id;if(idp)cloudSaveGeometry(idp,l.toGeoJSON().geometry)})});map.on(L.Draw.Event.DELETED,e=>{e.layers.eachLayer(l=>{let idp=l.feature?.properties?.parcel_id;if(idp){let p=state.parcels.find(x=>x.id===idp);if(p)p.geometry=null}});refreshAll();if(ilmsCloudReady)e.layers.eachLayer(l=>{let idp=l.feature?.properties?.parcel_id;if(idp)cloudDeleteGeometry(idp)})})}renderMapLayers();return map}
 function addLayerForParcel(idp,layer){layer.feature=layer.feature||{type:'Feature',properties:{}};layer.feature.properties.parcel_id=idp;layer.bindPopup('<b>'+esc(idp)+'</b>');drawn.mainMap?.addLayer(layer)}
 function renderMapLayers(){Object.keys(drawn).forEach(k=>{let g=drawn[k];if(!g)return;g.clearLayers();state.parcels.filter(p=>p.geometry).forEach(p=>{let l=L.geoJSON({type:'Feature',properties:{parcel_id:p.id},geometry:p.geometry},{style:{color:p.status==='Terverifikasi'?'#168b79':p.status==='Perlu tindak lanjut'?'#b94b45':'#d6a64a',weight:3,fillOpacity:.18}});l.eachLayer(x=>{x.feature.properties.parcel_id=p.id;x.bindPopup('<b>'+esc(p.id)+'</b><br>'+esc(p.name)+'<br>'+esc(p.location));g.addLayer(x)})})});let n=state.parcels.filter(p=>p.geometry).length;let s=document.getElementById('mapStatus');if(s)s.textContent=n+' geometri termuat dari PostGIS'}
 function locatePadang(){maps.mainMap?.setView([-0.90,100.36],12)}
@@ -1007,9 +1007,10 @@ async function loadCampusBoundaryDraftsCloud(){
 let mobileBoundaryMode=false,mobileBoundaryPoints=[],mobileBoundaryPreview=null;
 function startMobileBoundaryDraw(){
  if(!maps.mainMap){toast('Peta belum siap.');return}
- // Disable any active Leaflet.Draw interaction before enabling tap-to-add mode.
- document.querySelectorAll('.leaflet-draw-toolbar a.leaflet-draw-toolbar-button-enabled').forEach(a=>a.click());
- if(window.L&&maps.mainMap._toolbars){Object.values(maps.mainMap._toolbars).forEach(t=>{try{t._activeMode&&t._activeMode.handler&&t._activeMode.handler.disable()}catch(e){}})}
+ // Exit all Leaflet.Draw handlers and lock map panning so a finger tap becomes a map click.
+ if(maps.mainMap._toolbars){Object.values(maps.mainMap._toolbars).forEach(t=>{try{if(t._activeMode&&t._activeMode.handler)t._activeMode.handler.disable()}catch(e){}})}
+ document.querySelectorAll('.leaflet-draw-toolbar a.leaflet-draw-toolbar-button-enabled').forEach(a=>a.classList.remove('leaflet-draw-toolbar-button-enabled'));
+ if(maps.mainMap.dragging)maps.mainMap.dragging.disable();
  mobileBoundaryMode=true;mobileBoundaryPoints=[];
  if(mobileBoundaryPreview){drawn.mainMap.removeLayer(mobileBoundaryPreview);mobileBoundaryPreview=null}
  const s=$('mobileDrawStatus');if(s)s.textContent='Digitasi HP aktif: ketuk peta untuk menambah titik batas.';
@@ -1026,7 +1027,7 @@ function renderMobileBoundaryPreview(){
  if(mobileBoundaryPoints.length)mobileBoundaryPreview=L.polyline(mobileBoundaryPoints,{color:'#0b766e',weight:3,dashArray:'6 5'}).addTo(drawn.mainMap);
 }
 function cancelMobileBoundaryDraw(){
- mobileBoundaryMode=false;mobileBoundaryPoints=[];
+ mobileBoundaryMode=false;if(maps.mainMap?.dragging)maps.mainMap.dragging.enable();mobileBoundaryPoints=[];
  if(mobileBoundaryPreview){drawn.mainMap.removeLayer(mobileBoundaryPreview);mobileBoundaryPreview=null}
  const s=$('mobileDrawStatus');if(s)s.textContent='Digitasi dibatalkan.';
 }
@@ -1036,7 +1037,7 @@ function finishMobileBoundaryDraw(){
  const geometry={type:'Polygon',coordinates:[ring]};
  const layer=L.geoJSON(geometry,{style:{color:'#0b766e',weight:3,fillOpacity:.18}}).getLayers()[0];
  drawn.mainMap.addLayer(layer);setActiveCampusBoundaryDraft(geometry,layer);
- mobileBoundaryMode=false;mobileBoundaryPoints=[];
+ mobileBoundaryMode=false;if(maps.mainMap?.dragging)maps.mainMap.dragging.enable();mobileBoundaryPoints=[];
  if(mobileBoundaryPreview){drawn.mainMap.removeLayer(mobileBoundaryPreview);mobileBoundaryPreview=null}
  const s=$('mobileDrawStatus');if(s)s.textContent='Poligon selesai dan masuk ke draft aktif.';
  toast('Poligon selesai. Lengkapi metadata pada Campus Boundary Builder.');
