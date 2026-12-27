@@ -251,7 +251,7 @@
     <div class="cardhead"><div><h3>KIB A · Staging & pemeriksaan duplikasi</h3><small>Pratinjau lokal sebelum integrasi server · tidak mengubah register induk</small></div><span class="status pending">STAGING</span></div>
     <div class="cardbody">
      <div class="notice" style="margin-bottom:12px"><b>Gerbang keamanan:</b> file hanya diproses di browser untuk pemeriksaan awal. Belum dikirim ke Supabase dan belum menjadi data BMN resmi. Jangan unggah berkas sertifikat atau dokumen rahasia melalui modul ini.</div>
-     <div class="actions"><input id="kibStageFile" type="file" accept=".csv,text/csv"><button class="btn primary" type="button" onclick="runKibStaging()">Periksa file KIB A</button><button class="btn" type="button" onclick="downloadKibStagingReport()">Unduh laporan pemeriksaan</button><button class="btn" type="button" onclick="clearKibStaging()">Bersihkan hasil</button></div>
+     <div class="actions"><input id="kibStageFile" type="file" accept=".csv,text/csv"><button class="btn primary" type="button" onclick="runKibStaging()">Periksa file KIB A</button><button class="btn" type="button" onclick="submitKibStagingBatch()">Kirim batch ke Supabase</button><button class="btn" type="button" onclick="downloadKibStagingReport()">Unduh laporan pemeriksaan</button><button class="btn" type="button" onclick="clearKibStaging()">Bersihkan hasil</button></div>
      <div id="kibStageSummary" class="notice" style="margin:12px 0">Belum ada file yang diperiksa.</div>
      <div class="tablewrap"><table><thead><tr><th>Baris</th><th>ID / NUP</th><th>Nama aset</th><th>Lokasi</th><th>Luas</th><th>Hasil pemeriksaan</th><th>Catatan</th></tr></thead><tbody id="kibStageRows"><tr><td colspan="7">Belum ada hasil staging.</td></tr></tbody></table></div>
     </div>
@@ -539,12 +539,30 @@ function runKibStaging(){
    const status=issues.length?'DITOLAK / LENGKAPI':duplicate.length?'KANDIDAT DUPLIKAT · TINJAU MANUAL':'LOLOS PEMERIKSAAN AWAL';
    rows.push({line:i+1,row,status,issues,duplicate,area});
   }
-  const summary={file:file.name,checked_at:new Date().toISOString(),total:rows.length,valid:rows.filter(x=>x.status.startsWith('LOLOS')).length,incomplete:rows.filter(x=>x.issues.length).length,duplicates:rows.filter(x=>x.duplicate.length).length,rows};
+  const summary={file:file.name,checked_at:new Date().toISOString(),total:rows.length,valid:rows.filter(x=>x.status.startsWith('LOLOS')).length,incomplete:rows.filter(x=>x.issues.length).length,duplicates:rows.filter(x=>x.duplicate.length).length,rows,rawRows:rows.map(x=>({entity_type:'land_parcel',raw_data:x.row}))};
   kibStageResult=summary;
   $('kibStageSummary').textContent='File: '+summary.file+' · Baris: '+summary.total+' · Lolos pemeriksaan awal: '+summary.valid+' · Perlu dilengkapi: '+summary.incomplete+' · Kandidat duplikat: '+summary.duplicates+'. Tidak ada baris yang diterapkan ke register.';
   $('kibStageRows').innerHTML=rows.map(x=>'<tr><td>'+x.line+'</td><td>'+escapeHtml(x.row.nup||x.row.record_id||'—')+'</td><td>'+escapeHtml(x.row.nama_barang||'—')+'</td><td>'+escapeHtml(x.row.lokasi||'—')+'</td><td>'+escapeHtml(x.row.luas_m2||'—')+'</td><td>'+escapeHtml(x.status)+'</td><td>'+escapeHtml([...x.issues,...x.duplicate].join('; ')||'Tidak ada temuan awal')+'</td></tr>').join('')||'<tr><td colspan="7">Tidak ada baris.</td></tr>';
   toast('Pemeriksaan staging selesai. Tidak ada data yang diimpor.');
  }).catch(e=>toast('Staging gagal: '+e.message));
+}
+async function submitKibStagingBatch(){
+ if(!kibStageResult){toast('Periksa file KIB A terlebih dahulu.');return}
+ try{
+  cloudNeedRole(['super_admin']);
+  if(!ilmsClient)throw Error('Koneksi Supabase belum tersedia.');
+  if(!confirm('Kirim '+kibStageResult.total+' baris ke staging privat Supabase? Data tidak akan masuk register induk.'))return;
+  const rows=kibStageResult.rawRows;
+  const {data,error}=await ilmsClient.rpc('stage_land_inventory_batch',{
+   p_source_name:kibStageResult.file,p_source_type:'csv',
+   p_source_reference:'KIB A staging upload via UINIB-ILMS',
+   p_source_date:null,p_rows:rows
+  });
+  if(error)throw error;
+  kibStageResult.server_batch=data;
+  $('kibStageSummary').textContent+=' · Batch server: '+data.batch_id+' · Status: '+data.status;
+  toast('Batch berhasil disimpan di staging privat Supabase. Register induk tidak berubah.');
+ }catch(e){toast('Batch belum tersimpan di Supabase: '+e.message)}
 }
 function downloadKibStagingReport(){if(!kibStageResult){toast('Belum ada hasil pemeriksaan.');return}download('uinib-kib-a-staging-report.json',JSON.stringify(kibStageResult,null,2),'application/json')}
 function clearKibStaging(){kibStageResult=null;if($('kibStageFile'))$('kibStageFile').value='';$('kibStageSummary').textContent='Hasil pemeriksaan dibersihkan.';$('kibStageRows').innerHTML='<tr><td colspan="7">Belum ada hasil staging.</td></tr>'}
