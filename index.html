@@ -252,6 +252,8 @@
     <div class="cardbody">
      <div class="notice" style="margin-bottom:12px"><b>Gerbang keamanan:</b> file hanya diproses di browser untuk pemeriksaan awal. Belum dikirim ke Supabase dan belum menjadi data BMN resmi. Jangan unggah berkas sertifikat atau dokumen rahasia melalui modul ini.</div>
      <div class="actions"><input id="kibStageFile" type="file" accept=".csv,text/csv"><button class="btn primary" type="button" onclick="runKibStaging()">Periksa file KIB A</button><button class="btn" type="button" onclick="submitKibStagingBatch()">Kirim batch ke Supabase</button><button class="btn" type="button" onclick="downloadKibStagingReport()">Unduh laporan pemeriksaan</button><button class="btn" type="button" onclick="clearKibStaging()">Bersihkan hasil</button></div>
+     <div class="actions" style="margin-top:10px"><button class="btn" type="button" onclick="refreshKibBatchList()">Muat batch server</button><select id="kibBatchSelect" aria-label="Pilih batch staging"><option value="">Pilih batch...</option></select><button class="btn" type="button" onclick="validateSelectedKibBatch()">Validasi server</button><select id="kibReviewDecision"><option value="approved">Setujui</option><option value="needs_revision">Perlu revisi</option><option value="rejected">Tolak</option></select><input id="kibReviewNotes" placeholder="Catatan reviewer"><button class="btn" type="button" onclick="reviewSelectedKibBatch()">Simpan keputusan reviewer</button><button class="btn primary" type="button" onclick="commitSelectedKibBatch()">Import ke register induk</button></div>
+     <div id="kibServerBatchStatus" class="notice" style="margin:10px 0">Belum memuat batch server.</div>
      <div id="kibStageSummary" class="notice" style="margin:12px 0">Belum ada file yang diperiksa.</div>
      <div class="tablewrap"><table><thead><tr><th>Baris</th><th>ID / NUP</th><th>Nama aset</th><th>Lokasi</th><th>Luas</th><th>Hasil pemeriksaan</th><th>Catatan</th></tr></thead><tbody id="kibStageRows"><tr><td colspan="7">Belum ada hasil staging.</td></tr></tbody></table></div>
     </div>
@@ -564,6 +566,17 @@ async function submitKibStagingBatch(){
   toast('Batch berhasil disimpan di staging privat Supabase. Register induk tidak berubah.');
  }catch(e){toast('Batch belum tersimpan di Supabase: '+e.message)}
 }
+async function refreshKibBatchList(){
+ try{cloudNeedRole(['super_admin']);const {data,error}=await ilmsClient.rpc('list_land_inventory_batches');if(error)throw error;
+ const sel=$('kibBatchSelect');sel.innerHTML='<option value="">Pilih batch...</option>';
+ (data||[]).forEach(b=>{const o=document.createElement('option');o.value=b.id;o.textContent=b.source_name+' · '+b.status+' · '+b.total_rows+' baris';sel.appendChild(o)});
+ $('kibServerBatchStatus').textContent='Batch server ditemukan: '+(data||[]).length+'. Data tetap berada di staging sampai proses import disetujui.';
+ }catch(e){$('kibServerBatchStatus').textContent='Gagal memuat batch: '+e.message;toast(e.message)}
+}
+function selectedKibBatch(){const id=$('kibBatchSelect')?.value;if(!id)throw Error('Pilih batch server terlebih dahulu.');cloudNeedRole(['super_admin']);return id}
+async function validateSelectedKibBatch(){try{const id=selectedKibBatch();const {data,error}=await ilmsClient.rpc('validate_land_inventory_batch',{p_batch_id:id});if(error)throw error;$('kibServerBatchStatus').textContent='Hasil validasi server: '+JSON.stringify(data);await refreshKibBatchList();}catch(e){toast('Validasi gagal: '+e.message)}}
+async function reviewSelectedKibBatch(){try{const id=selectedKibBatch();const decision=$('kibReviewDecision').value,notes=$('kibReviewNotes').value; if(!confirm('Simpan keputusan reviewer '+decision+' untuk batch '+id+'?'))return;const {data,error}=await ilmsClient.rpc('review_land_inventory_batch',{p_batch_id:id,p_decision:decision,p_notes:notes||null});if(error)throw error;$('kibServerBatchStatus').textContent='Keputusan reviewer tersimpan: '+JSON.stringify(data);await refreshKibBatchList();}catch(e){toast('Keputusan reviewer gagal: '+e.message)}}
+async function commitSelectedKibBatch(){try{const id=selectedKibBatch();if(!confirm('PERINGATAN: batch ini akan diterapkan ke register induk land_parcels. Lanjutkan hanya setelah persetujuan institusi dan reviewer independen.'))return;const {data,error}=await ilmsClient.rpc('commit_land_inventory_batch',{p_batch_id:id});if(error)throw error;$('kibServerBatchStatus').textContent='Import selesai: '+JSON.stringify(data);await refreshKibBatchList();}catch(e){toast('Import ditolak/gagal: '+e.message)}}
 function downloadKibStagingReport(){if(!kibStageResult){toast('Belum ada hasil pemeriksaan.');return}download('uinib-kib-a-staging-report.json',JSON.stringify(kibStageResult,null,2),'application/json')}
 function clearKibStaging(){kibStageResult=null;if($('kibStageFile'))$('kibStageFile').value='';$('kibStageSummary').textContent='Hasil pemeriksaan dibersihkan.';$('kibStageRows').innerHTML='<tr><td colspan="7">Belum ada hasil staging.</td></tr>'}
 function parseCSVLine(line){
