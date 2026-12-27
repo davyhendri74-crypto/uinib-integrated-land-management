@@ -247,6 +247,15 @@
     </div>
    </div>
    <div class="notice" style="margin:12px 0"><b>Kontrol impor inventaris resmi:</b> Impor CSV pada prototipe browser tidak menulis ke staging Supabase. Untuk mencegah data resmi tersimpan hanya di perangkat, gunakan template dan lakukan rekonsiliasi melalui proses impor terkontrol. Data resmi belum dianggap masuk register pusat sebelum transaksi server berhasil.</div><div class="actions" style="margin:10px 0"><button class="btn" type="button" onclick="downloadInventoryTemplate()">⇩ Unduh template inventaris resmi</button></div>
+   <div class="card" id="kibStagingPanel" style="margin:14px 0;border:1px solid var(--line)">
+    <div class="cardhead"><div><h3>KIB A · Staging & pemeriksaan duplikasi</h3><small>Pratinjau lokal sebelum integrasi server · tidak mengubah register induk</small></div><span class="status pending">STAGING</span></div>
+    <div class="cardbody">
+     <div class="notice" style="margin-bottom:12px"><b>Gerbang keamanan:</b> file hanya diproses di browser untuk pemeriksaan awal. Belum dikirim ke Supabase dan belum menjadi data BMN resmi. Jangan unggah berkas sertifikat atau dokumen rahasia melalui modul ini.</div>
+     <div class="actions"><input id="kibStageFile" type="file" accept=".csv,text/csv"><button class="btn primary" type="button" onclick="runKibStaging()">Periksa file KIB A</button><button class="btn" type="button" onclick="downloadKibStagingReport()">Unduh laporan pemeriksaan</button><button class="btn" type="button" onclick="clearKibStaging()">Bersihkan hasil</button></div>
+     <div id="kibStageSummary" class="notice" style="margin:12px 0">Belum ada file yang diperiksa.</div>
+     <div class="tablewrap"><table><thead><tr><th>Baris</th><th>ID / NUP</th><th>Nama aset</th><th>Lokasi</th><th>Luas</th><th>Hasil pemeriksaan</th><th>Catatan</th></tr></thead><tbody id="kibStageRows"><tr><td colspan="7">Belum ada hasil staging.</td></tr></tbody></table></div>
+    </div>
+   </div>
    <div class="toolbar"><input id="searchParcel" placeholder="Cari ID, nama bidang, lokasi…"><select id="filterStatus"><option value="">Semua status</option><option>Belum diverifikasi</option><option>Terverifikasi</option><option>Perlu tindak lanjut</option></select><select id="filterCampus"><option value="">Semua lokasi</option></select></div>
    <div class="card"><div class="tablewrap"><table><thead><tr><th>ID bidang</th><th>Nama / lokasi</th><th>Perolehan</th><th>Luas (m²)</th><th>Status</th><th>Geometri</th><th>Aksi</th></tr></thead><tbody id="parcelRows"></tbody></table></div><div id="emptyRegistry" class="empty"><b>Register masih kosong</b>Masukkan data dari dokumen resmi atau impor setelah proses validasi.</div></div>
   </section>
@@ -504,6 +513,41 @@ function runIntegrityCheck(){
  log('Menjalankan pemeriksaan integritas',`${issues} isu administratif`);
  localStorage.setItem(STORE,JSON.stringify(state));renderAudit();renderActivity();
 }
+let kibStageResult=null;
+function kibNorm(v){return String(v??'').trim().toLowerCase().replace(/\\s+/g,' ')}
+function runKibStaging(){
+ const file=$('kibStageFile')?.files?.[0];if(!file){toast('Pilih file CSV KIB A terlebih dahulu.');return}
+ file.text().then(raw=>{
+  const text=raw.replace(/^\\uFEFF/,'');const lines=text.split(/\\r?\\n/).filter(x=>x.trim());
+  if(lines.length<2)throw Error('CSV tidak berisi baris data.');
+  const headers=parseCSVLine(lines[0]).map(x=>x.trim().toLowerCase());
+  const required=['nup','kode_barang','nama_barang','lokasi','sumber_data','penanggung_jawab'];
+  const missing=required.filter(x=>!headers.includes(x));if(missing.length)throw Error('Kolom wajib belum tersedia: '+missing.join(', '));
+  const existing=state.parcels||[];const rows=[],nupMap=new Map(),codeMap=new Map(),idMap=new Map();
+  for(let i=1;i<lines.length;i++){
+   const vals=parseCSVLine(lines[i]);const row=Object.fromEntries(headers.map((h,j)=>[h,(vals[j]??'').trim()]));
+   const issues=[];if(vals.length!==headers.length)issues.push('Jumlah kolom tidak sesuai');
+   for(const h of required)if(!row[h])issues.push('Kosong: '+h);
+   const area=row.luas_m2===''?null:Number(row.luas_m2);if(area!==null&&(!Number.isFinite(area)||area<0))issues.push('Luas tidak valid');
+   const nup=kibNorm(row.nup),code=kibNorm(row.kode_barang),id=kibNorm(row.record_id);
+   const duplicate=[];
+   if(nup){if(nupMap.has(nup))duplicate.push('NUP berulang di file (baris '+nupMap.get(nup)+')');else nupMap.set(nup,i+1)}
+   if(code){if(codeMap.has(code))duplicate.push('Kode barang berulang di file (baris '+codeMap.get(code)+')');else codeMap.set(code,i+1)}
+   if(id){if(idMap.has(id))duplicate.push('record_id berulang di file (baris '+idMap.get(id)+')');else idMap.set(id,i+1)}
+   const existingMatch=existing.find(p=>[p.id,p.documentRef].some(v=>kibNorm(v)===nup||kibNorm(v)===code));
+   if(existingMatch)duplicate.push('Kandidat cocok dengan register lokal: '+existingMatch.id);
+   const status=issues.length?'DITOLAK / LENGKAPI':duplicate.length?'KANDIDAT DUPLIKAT · TINJAU MANUAL':'LOLOS PEMERIKSAAN AWAL';
+   rows.push({line:i+1,row,status,issues,duplicate,area});
+  }
+  const summary={file:file.name,checked_at:new Date().toISOString(),total:rows.length,valid:rows.filter(x=>x.status.startsWith('LOLOS')).length,incomplete:rows.filter(x=>x.issues.length).length,duplicates:rows.filter(x=>x.duplicate.length).length,rows};
+  kibStageResult=summary;
+  $('kibStageSummary').textContent='File: '+summary.file+' · Baris: '+summary.total+' · Lolos pemeriksaan awal: '+summary.valid+' · Perlu dilengkapi: '+summary.incomplete+' · Kandidat duplikat: '+summary.duplicates+'. Tidak ada baris yang diterapkan ke register.';
+  $('kibStageRows').innerHTML=rows.map(x=>'<tr><td>'+x.line+'</td><td>'+escapeHtml(x.row.nup||x.row.record_id||'—')+'</td><td>'+escapeHtml(x.row.nama_barang||'—')+'</td><td>'+escapeHtml(x.row.lokasi||'—')+'</td><td>'+escapeHtml(x.row.luas_m2||'—')+'</td><td>'+escapeHtml(x.status)+'</td><td>'+escapeHtml([...x.issues,...x.duplicate].join('; ')||'Tidak ada temuan awal')+'</td></tr>').join('')||'<tr><td colspan="7">Tidak ada baris.</td></tr>';
+  toast('Pemeriksaan staging selesai. Tidak ada data yang diimpor.');
+ }).catch(e=>toast('Staging gagal: '+e.message));
+}
+function downloadKibStagingReport(){if(!kibStageResult){toast('Belum ada hasil pemeriksaan.');return}download('uinib-kib-a-staging-report.json',JSON.stringify(kibStageResult,null,2),'application/json')}
+function clearKibStaging(){kibStageResult=null;if($('kibStageFile'))$('kibStageFile').value='';$('kibStageSummary').textContent='Hasil pemeriksaan dibersihkan.';$('kibStageRows').innerHTML='<tr><td colspan="7">Belum ada hasil staging.</td></tr>'}
 function parseCSVLine(line){
  let out=[],v='',q=false;
  for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&q&&line[i+1]==='"'){v+='"';i++}else if(c==='"'){q=!q}else if(c===','&&!q){out.push(v);v=''}else v+=c}
