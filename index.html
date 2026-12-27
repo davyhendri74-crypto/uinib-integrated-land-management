@@ -33,6 +33,30 @@
 @media(max-width:760px){#assuranceSection .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 
+<style>
+#assuranceSection{margin:24px 0 32px;padding:20px;background:#edf3f5;border:1px solid #d8e4e8;border-radius:18px}
+#assuranceSection .sectionhead{margin-bottom:18px}
+#assuranceSection .assurance-title{display:flex;align-items:center;gap:13px;margin-bottom:10px}
+#assuranceSection .assurance-title img{width:48px;height:48px;object-fit:contain;background:#fff;border:1px solid #e1e8e8;border-radius:12px;padding:4px}
+#assuranceSection .assurance-title h2{margin:3px 0 0;font-size:21px;color:#14363b}
+#assuranceSection .assurance-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+#assuranceSection .assurance-kpi{border:1px solid transparent;border-radius:14px;padding:15px;box-shadow:0 5px 16px rgba(19,54,59,.05)}
+#assuranceSection .assurance-kpi span{display:block;font-size:12px;font-weight:750;color:#415b60}
+#assuranceSection .assurance-kpi strong{display:block;font-size:27px;margin:5px 0;color:#183b42}
+#assuranceSection .assurance-kpi small{font-size:10px;color:#60777b}
+#assuranceSection .assurance-kpi-blue{background:#e4efff;border-color:#c9dcfa}
+#assuranceSection .assurance-kpi-teal{background:#dff3ed;border-color:#bfe5d8}
+#assuranceSection .assurance-kpi-amber{background:#fff1d7;border-color:#f2dfb5}
+#assuranceSection .assurance-kpi-violet{background:#eee9ff;border-color:#dcd2fb}
+#assuranceSection .assurance-panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+#assuranceSection .assurance-panel{overflow:hidden}
+#assuranceSection .assurance-panel .cardhead{background:#f7fafb}
+#assuranceSection .tablewrap{overflow:auto}
+#assuranceSection table{width:100%;border-collapse:collapse}
+#assuranceSection th,#assuranceSection td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:12px;white-space:normal}
+@media(max-width:900px){#assuranceSection .assurance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#assuranceSection .assurance-panels{grid-template-columns:1fr}}
+@media(max-width:520px){#assuranceSection{padding:13px}#assuranceSection .assurance-kpis{grid-template-columns:1fr 1fr;gap:8px}}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -349,27 +373,35 @@
  
 <section class="section" id="assuranceSection">
  <div class="sectionhead">
-  <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><img src="assets/uin-imam-bonjol-padang-logo-png_seeklogo-347238.png" alt="Logo UIN Imam Bonjol Padang" style="width:48px;height:48px;object-fit:contain"><div><div class="eyebrow">UIN IMAM BONJOL PADANG · INSTITUTIONAL ASSURANCE</div><h2>Data Assurance & Provenance</h2></div></div>
-  <p class="muted">Pemeriksaan metadata, jejak sumber, status verifikasi, dan struktur GeoJSON (ring tertutup, koordinat, tipe geometri, duplikasi identik). GeoJSON diasumsikan longitude/latitude WGS84; sistem tidak dapat membuktikan CRS aktual atau akurasi batas.</p></div>
+  <div class="assurance-title">
+   <img src="assets/uin-imam-bonjol-padang-logo-png_seeklogo-347238.png" alt="Logo UIN Imam Bonjol Padang">
+   <div><div class="eyebrow">UIN IMAM BONJOL PADANG · INSTITUTIONAL ASSURANCE</div><h2>Data Assurance & Provenance</h2></div>
+  </div>
+  <p class="muted">Pemeriksaan metadata, jejak sumber, status verifikasi, dan struktur GeoJSON. Pemeriksaan ini tidak membuktikan CRS aktual atau keakuratan batas tanah.</p>
   <span class="pill">v2.7 · local data</span>
  </div>
- <div class="grid grid-4" id="assuranceKpis">
-  <div class="kpi"><span>Total bidang</span><strong id="assTotal">0</strong></div>
-  <div class="kpi"><span>Memiliki sumber</span><strong id="assSource">0</strong></div>
-  <div class="kpi"><span>Perlu verifikasi</span><strong id="assReview">0</strong></div>
-  <div class="kpi"><span>Metadata lengkap</span><strong id="assComplete">0%</strong></div>
+ <div class="grid grid-4 assurance-kpis" id="assuranceKpis">
+  <div class="kpi assurance-kpi assurance-kpi-blue"><span>Total bidang</span><strong id="assTotal">0</strong><small>Data dalam ruang kerja ini</small></div>
+  <div class="kpi assurance-kpi assurance-kpi-teal"><span>Memiliki sumber</span><strong id="assSource">0</strong><small>Memiliki referensi sumber</small></div>
+  <div class="kpi assurance-kpi assurance-kpi-amber"><span>Perlu verifikasi</span><strong id="assReview">0</strong><small>Memerlukan pemeriksaan lanjutan</small></div>
+  <div class="kpi assurance-kpi assurance-kpi-violet"><span>Metadata lengkap</span><strong id="assComplete">0%</strong><small>Kelengkapan atribut metadata</small></div>
  </div>
- <div class="card" style="margin-top:14px"><div class="cardhead"><h3>Assurance findings</h3><button class="btn small" onclick="runAssurance()">Jalankan pemeriksaan</button></div>
- <div class="cardbody"><div id="assuranceFindings" class="muted">Pemeriksaan belum dijalankan.</div></div></div>
- <div class="card" style="margin-top:14px"><div class="cardhead"><h3>Provenance requirements</h3></div>
- <div class="cardbody"><p class="muted">Untuk setiap bidang, lengkapi atribut sumber data dan verifikasi pada register resmi. Kolom yang belum tersedia pada prototipe ditandai sebagai kebutuhan pengembangan backend.</p>
- <div class="tablewrap"><table><thead><tr><th>Atribut</th><th>Tujuan</th><th>Status prototipe</th></tr></thead><tbody>
- <tr><td>Source reference</td><td>Nomor/identitas dokumen sumber</td><td><span class="pill">Sebagian tersedia</span></td></tr>
- <tr><td>Source date</td><td>Tanggal dokumen atau akuisisi data</td><td><span class="pill warn">Belum terstruktur</span></td></tr>
- <tr><td>Responsible unit</td><td>Unit pemilik/pengelola data</td><td><span class="pill warn">Belum terstruktur</span></td></tr>
- <tr><td>Verification actor & timestamp</td><td>Siapa memverifikasi dan kapan</td><td><span class="pill warn">Belum tersedia</span></td></tr>
- <tr><td>Survey method, CRS, accuracy</td><td>Mutu dan konteks geometri spasial</td><td><span class="pill warn">Belum tersedia</span></td></tr>
- </tbody></table></div></div></div>
+ <div class="assurance-panels">
+  <div class="card assurance-panel"><div class="cardhead"><h3>Assurance findings</h3><button class="btn small" onclick="runAssurance()">Jalankan pemeriksaan</button></div>
+   <div class="cardbody"><div id="assuranceFindings" class="muted">Pemeriksaan belum dijalankan.</div></div>
+  </div>
+  <div class="card assurance-panel"><div class="cardhead"><h3>Provenance requirements</h3></div>
+   <div class="cardbody"><p class="muted">Untuk setiap bidang, lengkapi atribut sumber data dan verifikasi pada register resmi. Kolom yang belum tersedia pada prototipe ditandai sebagai kebutuhan pengembangan backend.</p>
+    <div class="tablewrap"><table><thead><tr><th>Atribut</th><th>Tujuan</th><th>Status prototipe</th></tr></thead><tbody>
+     <tr><td>Source reference</td><td>Nomor/identitas dokumen sumber</td><td><span class="pill">Sebagian tersedia</span></td></tr>
+     <tr><td>Source date</td><td>Tanggal dokumen atau akuisisi data</td><td><span class="pill warn">Belum terstruktur</span></td></tr>
+     <tr><td>Responsible unit</td><td>Unit pemilik/pengelola data</td><td><span class="pill warn">Belum terstruktur</span></td></tr>
+     <tr><td>Verification actor & timestamp</td><td>Siapa memverifikasi dan kapan</td><td><span class="pill warn">Belum tersedia</span></td></tr>
+     <tr><td>Survey method, CRS, accuracy</td><td>Mutu dan konteks geometri spasial</td><td><span class="pill warn">Belum tersedia</span></td></tr>
+    </tbody></table></div>
+   </div>
+  </div>
+ </div>
 </section>
 
 </main>
