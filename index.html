@@ -57,6 +57,44 @@
 @media(max-width:900px){#assuranceSection .assurance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#assuranceSection .assurance-panels{grid-template-columns:1fr}}
 @media(max-width:520px){#assuranceSection{padding:13px}#assuranceSection .assurance-kpis{grid-template-columns:1fr 1fr;gap:8px}}
 </style>
+<style>
+/* Executive Overview visual system */
+#page-overview{--ov-border:#d7e4e3}
+#page-overview>.heading{padding:20px 22px;background:linear-gradient(115deg,#e7f1ef 0%,#f7faf9 58%,#f5f0df 100%);border:1px solid var(--ov-border);border-radius:17px;margin-bottom:17px}
+#page-overview>.notice{background:#fff7e5;border-color:#ead8a8;box-shadow:0 4px 14px rgba(90,74,35,.04)}
+#page-overview>.card,#page-overview .split>.card{overflow:hidden}
+#page-overview>.grid.kpis{gap:13px}
+#page-overview>.grid.kpis>.card.kpi{position:relative;min-height:138px;border:1px solid transparent;box-shadow:0 8px 22px rgba(19,54,59,.06);padding:17px 18px 15px 20px}
+#page-overview>.grid.kpis>.card.kpi:nth-child(1){background:linear-gradient(145deg,#e5efff,#f7faff);border-color:#ccdcf5}
+#page-overview>.grid.kpis>.card.kpi:nth-child(2){background:linear-gradient(145deg,#def3eb,#f6fcf9);border-color:#c6e6d9}
+#page-overview>.grid.kpis>.card.kpi:nth-child(3){background:linear-gradient(145deg,#f1eaff,#fbf9ff);border-color:#ded2f3}
+#page-overview>.grid.kpis>.card.kpi:nth-child(4){background:linear-gradient(145deg,#fff0d7,#fffaf0);border-color:#f0dfbd}
+#page-overview .kpi .symbol{width:38px;height:38px;background:#ffffffb8;border:1px solid #ffffff;color:#285c60}
+#page-overview .kpi .label{font-size:12px;color:#38565c}
+#page-overview .kpi .value{font-size:30px;color:#153b42}
+#page-overview .kpi .sub{font-size:10px;color:#627a7d}
+#page-overview .split{gap:15px;align-items:stretch}
+#page-overview .split>.card{background:#fff;border:1px solid #d7e4e3;box-shadow:0 9px 24px rgba(19,54,59,.07)}
+#page-overview .split>.card:first-child .cardhead{background:linear-gradient(90deg,#e4f0ef,#f5f9f8)}
+#page-overview .split>.card:nth-child(2) .cardhead{background:linear-gradient(90deg,#eaf0fa,#f8faff)}
+#page-overview #overviewMap{background:linear-gradient(135deg,#e4efec,#edf3f6);min-height:330px}
+#page-overview .legend{background:#f7faf9;border-top:1px solid #e6eeec}
+#page-overview .split>.card:nth-child(2) .cardbody{background:linear-gradient(180deg,#fbfcff,#f5f8fc);min-height:330px}
+#page-overview .split>.card:nth-child(2) .event{padding:11px 12px 11px 15px;margin:0 0 10px;background:#fff;border:1px solid #e1e9ee;border-radius:10px;box-shadow:0 3px 10px rgba(22,49,65,.035)}
+#page-overview .split>.card:nth-child(2) .event:before{left:-1px;top:0;bottom:0;width:4px;height:auto;border-radius:10px 0 0 10px;background:#4d8b86}
+#page-overview .split>.card:nth-child(2) .event:nth-child(2):before{background:#b78d3d}
+#page-overview .split>.card:nth-child(2) .event:nth-child(3):before{background:#5482b5}
+#page-overview .split>.card:nth-child(2) .event:nth-child(4):before{background:#8270b4}
+#page-overview .split>.card:nth-child(2) .event b{color:#29484e}
+#page-overview .split>.card:nth-child(2) .event small{font-size:11px;color:#71858a;margin-top:3px}
+#page-overview>.card[style*="margin-top:16px"] .cardhead{background:#edf4f2}
+#page-overview #recentActivity{background:#fbfcfc}
+@media(max-width:720px){
+ #page-overview>.heading{padding:16px}
+ #page-overview>.grid.kpis>.card.kpi{min-height:120px}
+ #page-overview .split>.card:nth-child(2) .cardbody{min-height:0}
+}
+</style>
 </head>
 <body>
 <div class="shell">
