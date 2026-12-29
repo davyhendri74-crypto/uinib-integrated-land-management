@@ -20,6 +20,7 @@
  #syntheticRegistryDemo .demo-mobile-item small{display:block;color:var(--muted);margin-top:4px}
 }
 .sidebar-shade{display:none}@media(max-width:720px){.sidebar-shade{position:fixed;inset:0;z-index:1550;border:0;padding:0;background:rgba(7,24,29,.48);touch-action:manipulation}.sidebar-shade.open{display:block}.sidebar{z-index:1600}.sidebar.open{box-shadow:14px 0 38px rgba(0,0,0,.22)}.sidebar .nav button{min-height:52px}.sidebar .brand{padding-top:calc(12px + env(safe-area-inset-top))}}
+.mobile-close-menu{display:none}@media(max-width:720px){.mobile-close-menu{display:flex;width:100%;align-items:center;justify-content:center;min-height:48px;margin:14px 0 6px;padding:10px;border:1px solid #ffffff50;border-radius:10px;background:#ffffff18;color:#fff;font-size:12px;font-weight:800;letter-spacing:.02em;touch-action:manipulation}.mobile-close-menu:active{background:#ffffff30}}
 </style>
 
 <style>
@@ -102,6 +103,7 @@
 <button type="button" id="sidebarShade" class="sidebar-shade" aria-label="Tutup menu dan kembali ke halaman" onclick="(function(){var side=document.getElementById('sidebar'),b=document.getElementById('mobilemenu');side.classList.remove('open');document.getElementById('sidebarShade').classList.remove('open');b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Buka menu navigasi');})()"></button>
 <aside class="sidebar" id="sidebar">
  <div class="brand"><img class="brand-logo" src="assets/uin-imam-bonjol-padang-logo-png_seeklogo-347238.png" alt="Lambang resmi UIN Imam Bonjol Padang"><div><b>UIN Imam Bonjol Padang</b><small>Institutional Land Management</small></div></div>
+ <button type="button" class="mobile-close-menu" onclick="closeMobileMenu()">✕ &nbsp; TUTUP MENU / KEMBALI KE DASHBOARD</button>
  <div class="navlabel">Workspace</div>
  <nav class="nav" id="nav">
   <button class="active" data-page="overview"><span class="ico">▦</span>Executive Overview</button>
@@ -472,9 +474,10 @@ function loadState(){try{let current=localStorage.getItem(STORE);if(current)retu
 function persist(){localStorage.setItem(STORE,JSON.stringify(state));refreshAll()}
 function log(action,object){state.audit.unshift({at:new Date().toISOString(),user:'Demo operator',action,object});state.audit=state.audit.slice(0,500);localStorage.setItem(STORE,JSON.stringify(state))}
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
-function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));document.getElementById('crumb').textContent=document.querySelector('[data-page="'+p+'"]')?.textContent.trim()||p;document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebarShade')?.classList.remove('open');document.getElementById('mobilemenu')?.setAttribute('aria-expanded','false');if(p==='gis'||p==='overview'){setTimeout(()=>{if(!maps.mainMap&&window.L)initMap('mainMap',false);Object.values(maps).forEach(m=>m&&m.invalidateSize(true));},400)}}
+function closeMobileMenu(){const side=document.getElementById('sidebar'),shade=document.getElementById('sidebarShade'),button=document.getElementById('mobilemenu');side.classList.remove('open');shade?.classList.remove('open');button?.setAttribute('aria-expanded','false');button?.setAttribute('aria-label','Buka menu navigasi');document.body.classList.remove('menu-open');}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));document.getElementById('crumb').textContent=document.querySelector('[data-page="'+p+'"]')?.textContent.trim()||p;closeMobileMenu();if(p==='gis'||p==='overview'){setTimeout(()=>{if(!maps.mainMap&&window.L)initMap('mainMap',false);Object.values(maps).forEach(m=>m&&m.invalidateSize(true));},400)}}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-document.getElementById('mobilemenu').onclick=(event)=>{const button=event.currentTarget,side=document.getElementById('sidebar'),shade=document.getElementById('sidebarShade'),opened=side.classList.toggle('open');shade.classList.toggle('open',opened);button.setAttribute('aria-expanded',String(opened));button.setAttribute('aria-label',opened?'Tutup menu navigasi':'Buka menu navigasi');};
+document.getElementById('mobilemenu').onclick=(event)=>{const button=event.currentTarget,side=document.getElementById('sidebar'),shade=document.getElementById('sidebarShade'),opened=side.classList.toggle('open');shade.classList.toggle('open',opened);document.body.classList.toggle('menu-open',opened);button.setAttribute('aria-expanded',String(opened));button.setAttribute('aria-label',opened?'Tutup menu navigasi':'Buka menu navigasi');};
 function openParcel(id){editId=id||null;let f=document.getElementById('parcelForm');f.reset();document.getElementById('parcelModalTitle').textContent=id?'Edit bidang tanah':'Daftarkan bidang tanah';if(id){let p=state.parcels.find(x=>x.id===id);if(p)Object.keys(p).forEach(k=>{if(f.elements[k])f.elements[k].value=p[k]??''})}document.getElementById('parcelModal').classList.add('open')}
 function openDocument(){document.getElementById('docForm').reset();document.getElementById('docModal').classList.add('open')}
 function closeModal(id){document.getElementById(id).classList.remove('open')}
