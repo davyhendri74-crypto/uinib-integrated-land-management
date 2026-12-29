@@ -103,7 +103,7 @@
 <button type="button" id="sidebarShade" class="sidebar-shade" aria-label="Tutup menu dan kembali ke halaman" onclick="(function(){var side=document.getElementById('sidebar'),b=document.getElementById('mobilemenu');side.classList.remove('open');document.getElementById('sidebarShade').classList.remove('open');b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Buka menu navigasi');})()"></button>
 <aside class="sidebar" id="sidebar">
  <div class="brand"><img class="brand-logo" src="assets/uin-imam-bonjol-padang-logo-png_seeklogo-347238.png" alt="Lambang resmi UIN Imam Bonjol Padang"><div><b>UIN Imam Bonjol Padang</b><small>Institutional Land Management</small></div></div>
- <button type="button" class="mobile-close-menu" onclick="closeMobileMenu()">✕ &nbsp; TUTUP MENU / KEMBALI KE DASHBOARD</button>
+ <button type="button" id="mobileCloseMenu" class="mobile-close-menu">✕ &nbsp; TUTUP MENU / KEMBALI KE DASHBOARD</button>
  <div class="navlabel">Workspace</div>
  <nav class="nav" id="nav">
   <button class="active" data-page="overview"><span class="ico">▦</span>Executive Overview</button>
@@ -474,7 +474,10 @@ function loadState(){try{let current=localStorage.getItem(STORE);if(current)retu
 function persist(){localStorage.setItem(STORE,JSON.stringify(state));refreshAll()}
 function log(action,object){state.audit.unshift({at:new Date().toISOString(),user:'Demo operator',action,object});state.audit=state.audit.slice(0,500);localStorage.setItem(STORE,JSON.stringify(state))}
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
-function closeMobileMenu(){const side=document.getElementById('sidebar'),shade=document.getElementById('sidebarShade'),button=document.getElementById('mobilemenu');side.classList.remove('open');shade?.classList.remove('open');button?.setAttribute('aria-expanded','false');button?.setAttribute('aria-label','Buka menu navigasi');document.body.classList.remove('menu-open');}
+
+function closeMobileMenu(){const side=document.getElementById('sidebar'),shade=document.getElementById('sidebarShade'),button=document.getElementById('mobilemenu');side.classList.remove('open');side.style.setProperty('transform','translateX(-105%)','important');shade?.classList.remove('open');shade?.style.setProperty('display','none','important');button?.setAttribute('aria-expanded','false');button?.setAttribute('aria-label','Buka menu navigasi');document.body.classList.remove('menu-open');}
+document.getElementById('mobileCloseMenu')?.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();closeMobileMenu();});
+document.getElementById('sidebarShade')?.addEventListener('click',function(event){event.preventDefault();closeMobileMenu();});
 function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));document.getElementById('crumb').textContent=document.querySelector('[data-page="'+p+'"]')?.textContent.trim()||p;closeMobileMenu();if(p==='gis'||p==='overview'){setTimeout(()=>{if(!maps.mainMap&&window.L)initMap('mainMap',false);Object.values(maps).forEach(m=>m&&m.invalidateSize(true));},400)}}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 document.getElementById('mobilemenu').onclick=(event)=>{const button=event.currentTarget,side=document.getElementById('sidebar'),shade=document.getElementById('sidebarShade'),opened=side.classList.toggle('open');shade.classList.toggle('open',opened);document.body.classList.toggle('menu-open',opened);button.setAttribute('aria-expanded',String(opened));button.setAttribute('aria-label',opened?'Tutup menu navigasi':'Buka menu navigasi');};
