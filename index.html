@@ -1250,4 +1250,48 @@ window.cloudReload=cloudReload;
 window.addEventListener('load',()=>{cloudStart()});
 </script>
 
+<script>
+/* Mobile drawer emergency close: capture clicks before page handlers. */
+(function(){
+  function forceCloseMobileDrawer(){
+    var drawer=document.getElementById('sidebar');
+    var shade=document.getElementById('sidebarShade');
+    var toggle=document.getElementById('mobilemenu');
+    if(drawer){
+      drawer.classList.remove('open');
+      drawer.style.setProperty('transform','translateX(-110%)','important');
+      drawer.style.setProperty('visibility','hidden','important');
+      drawer.style.setProperty('pointer-events','none','important');
+    }
+    if(shade){
+      shade.classList.remove('open');
+      shade.style.setProperty('display','none','important');
+      shade.style.setProperty('pointer-events','none','important');
+    }
+    if(toggle){
+      toggle.setAttribute('aria-expanded','false');
+      toggle.setAttribute('aria-label','Buka menu navigasi');
+    }
+    document.body.classList.remove('menu-open');
+  }
+  document.addEventListener('click',function(event){
+    var target=event.target;
+    if(!target || !target.closest)return;
+    if(target.closest('#mobileCloseMenu') || target.closest('#sidebarShade')){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      forceCloseMobileDrawer();
+      return;
+    }
+    if(target.closest('#nav [data-page]')){
+      forceCloseMobileDrawer();
+    }
+  },true);
+  window.addEventListener('keydown',function(event){
+    if(event.key==='Escape')forceCloseMobileDrawer();
+  },true);
+  window.__uinibForceCloseMobileDrawer=forceCloseMobileDrawer;
+})();
+</script>
+
 </body></html>
