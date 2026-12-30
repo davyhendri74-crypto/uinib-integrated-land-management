@@ -475,7 +475,7 @@ function persist(){localStorage.setItem(STORE,JSON.stringify(state));refreshAll(
 function log(action,object){state.audit.unshift({at:new Date().toISOString(),user:'Demo operator',action,object});state.audit=state.audit.slice(0,500);localStorage.setItem(STORE,JSON.stringify(state))}
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 
-function closeMobileMenu(){const side=document.getElementById('sidebar'),shade=document.getElementById('sidebarShade'),button=document.getElementById('mobilemenu');side.classList.remove('open');side.style.setProperty('transform','translateX(-105%)','important');shade?.classList.remove('open');shade?.style.setProperty('display','none','important');button?.setAttribute('aria-expanded','false');button?.setAttribute('aria-label','Buka menu navigasi');document.body.classList.remove('menu-open');}
+function closeMobileMenu(){const side=document.getElementById('sidebar'),shade=document.getElementById('sidebarShade'),button=document.getElementById('mobilemenu');side.classList.remove('open');if(window.matchMedia('(max-width:720px)').matches){side.style.setProperty('transform','translateX(-105%)','important');side.style.setProperty('visibility','hidden','important');side.style.setProperty('pointer-events','none','important');shade?.classList.remove('open');shade?.style.setProperty('display','none','important');shade?.style.setProperty('pointer-events','none','important');}else{side.style.removeProperty('transform');side.style.removeProperty('visibility');side.style.removeProperty('pointer-events');shade?.classList.remove('open');shade?.style.removeProperty('display');shade?.style.removeProperty('pointer-events');}button?.setAttribute('aria-expanded','false');button?.setAttribute('aria-label','Buka menu navigasi');document.body.classList.remove('menu-open');}
 document.getElementById('mobileCloseMenu')?.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();closeMobileMenu();});
 document.getElementById('sidebarShade')?.addEventListener('click',function(event){event.preventDefault();closeMobileMenu();});
 function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));document.getElementById('crumb').textContent=document.querySelector('[data-page="'+p+'"]')?.textContent.trim()||p;closeMobileMenu();if(p==='gis'||p==='overview'){setTimeout(()=>{if(!maps.mainMap&&window.L)initMap('mainMap',false);Object.values(maps).forEach(m=>m&&m.invalidateSize(true));},400)}}
@@ -1259,9 +1259,15 @@ window.addEventListener('load',()=>{cloudStart()});
     var toggle=document.getElementById('mobilemenu');
     if(drawer){
       drawer.classList.remove('open');
-      drawer.style.setProperty('transform','translateX(-110%)','important');
-      drawer.style.setProperty('visibility','hidden','important');
-      drawer.style.setProperty('pointer-events','none','important');
+      if(window.matchMedia('(max-width:720px)').matches){
+        drawer.style.setProperty('transform','translateX(-110%)','important');
+        drawer.style.setProperty('visibility','hidden','important');
+        drawer.style.setProperty('pointer-events','none','important');
+      }else{
+        drawer.style.removeProperty('transform');
+        drawer.style.removeProperty('visibility');
+        drawer.style.removeProperty('pointer-events');
+      }
     }
     if(shade){
       shade.classList.remove('open');
@@ -1294,4 +1300,12 @@ window.addEventListener('load',()=>{cloudStart()});
 })();
 </script>
 
+
+<style id="uinib-desktop-sidebar-guard">
+@media (min-width: 721px) {
+  .shell { display:grid !important; grid-template-columns:250px minmax(0,1fr) !important; }
+  #sidebar { display:block !important; position:sticky !important; top:0 !important; left:auto !important; bottom:auto !important; width:auto !important; height:100vh !important; transform:none !important; visibility:visible !important; opacity:1 !important; pointer-events:auto !important; }
+  #sidebarShade, #mobilemenu, .mobile-close-menu { display:none !important; }
+}
+</style>
 </body></html>
