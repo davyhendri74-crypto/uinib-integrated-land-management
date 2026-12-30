@@ -1301,6 +1301,24 @@ window.addEventListener('load',()=>{cloudStart()});
 </script>
 
 
+<script id="uinib-navigation-delegation">
+(function(){
+  document.addEventListener('click',function(event){
+    var button=event.target && event.target.closest ? event.target.closest('#sidebar [data-page]') : null;
+    if(!button) return;
+    var page=button.getAttribute('data-page');
+    if(!page || !document.getElementById('page-'+page)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if(typeof window.showPage==='function') window.showPage(page);
+    else {
+      document.querySelectorAll('.page').forEach(function(el){el.classList.toggle('active',el.id==='page-'+page);});
+      document.querySelectorAll('#sidebar [data-page]').forEach(function(el){el.classList.toggle('active',el===button);});
+      var crumb=document.getElementById('crumb'); if(crumb) crumb.textContent=button.textContent.trim();
+    }
+  },true);
+})();
+</script>
 <style id="uinib-desktop-sidebar-guard">
 @media (min-width: 721px) {
   .shell { display:grid !important; grid-template-columns:250px minmax(0,1fr) !important; }
