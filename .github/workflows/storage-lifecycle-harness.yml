@@ -1,0 +1,45 @@
+name: Storage lifecycle harness static checks
+
+on:
+  pull_request:
+    paths:
+      - "scripts/storage-lifecycle-harness.mjs"
+      - "docs/STORAGE_LIFECYCLE_HARNESS.md"
+      - ".github/workflows/storage-lifecycle-harness.yml"
+  push:
+    branches:
+      - "qa/storage-lifecycle-harness"
+
+permissions:
+  contents: read
+
+jobs:
+  static-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: node --check scripts/storage-lifecycle-harness.mjs
+      - name: Verify fail-closed local endpoint guard
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const source = fs.readFileSync('scripts/storage-lifecycle-harness.mjs', 'utf8');
+          const required = [
+            "const localHosts = new Set(['127.0.0.1', 'localhost', '::1', 'host.docker.internal'])",
+            "if (!localHosts.has(host.hostname)) fail('Safety stop:",
+            "const bucket = 'land-legal-documents'",
+            "createSignedUrl(objectPath, 60)",
+            "createHash('sha256')"
+          ];
+          for (const marker of required) {
+            if (!source.includes(marker)) throw new Error('Missing safety/coverage marker: ' + marker);
+          }
+          if (/SUPABASE_SERVICE_ROLE_KEY/.test(source)) {
+            throw new Error('Harness must not use a service-role key.');
+          }
+          console.log('PASS: local-only guard, private bucket target, signed URL, checksum, no service-role key');
+          NODE
