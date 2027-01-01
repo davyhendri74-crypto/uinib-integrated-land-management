@@ -152,6 +152,37 @@
 }
 </style>
 
+<style id="uinib-responsive-overflow-fix-v2">
+@media (min-width:721px) and (max-width:900px){
+.shell{grid-template-columns:190px minmax(0,1fr)}
+.topbar{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0 12px}
+.topbar .crumb{display:none}
+.institution-title{text-align:left;justify-self:start}
+.topactions{justify-self:end}
+.content{padding:16px 14px 36px;min-width:0;width:100%}
+.split{grid-template-columns:minmax(0,1fr)!important}
+.split>.card{min-width:0;width:100%}
+#page-overview .mapbox{min-width:0;width:100%}
+}
+@media (max-width:720px){
+html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
+.shell,.main{display:block;width:100%;min-width:0;max-width:100%}
+.topbar{width:100%;min-width:0;max-width:100%;grid-template-columns:38px minmax(0,1fr) auto}
+.institution-title{min-width:0;width:100%;max-width:100%;overflow:hidden}
+.institution-title strong{font-size:13px;line-height:1.15}
+.content{width:100%;min-width:0;max-width:100%;padding:14px 10px 32px;overflow-x:clip}
+#page-overview,#assuranceSection{width:100%;min-width:0;max-width:100%}
+#page-overview>.heading{width:100%;min-width:0;padding:14px}
+#page-overview>.heading .actions{display:flex;flex-wrap:wrap}
+#page-overview>.grid.kpis,#assuranceSection .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%;min-width:0}
+#page-overview .split,#page-overview .split>.card{grid-template-columns:minmax(0,1fr)!important;width:100%;min-width:0;max-width:100%}
+#page-overview .mapbox,#page-overview #overviewMap,#page-overview #mainMap{width:100%;min-width:0;max-width:100%}
+#assuranceSection .assurance-panels{grid-template-columns:minmax(0,1fr)!important}
+#assuranceSection .tablewrap{max-width:100%;overflow-x:auto}
+#assuranceSection table{min-width:0}
+.card,.grid,.split,.toolbar{min-width:0;max-width:100%}
+}
+</style>
 </head>
 <body>
 <div class="shell">
