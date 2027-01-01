@@ -6,6 +6,12 @@ on:
       - 'index.html'
       - 'scripts/visual-preview-qa.mjs'
       - '.github/workflows/visual-preview-qa.yml'
+  push:
+    branches: [design/executive-overview-layout-polish]
+    paths:
+      - 'index.html'
+      - 'scripts/visual-preview-qa.mjs'
+      - '.github/workflows/visual-preview-qa.yml'
   workflow_dispatch:
 permissions:
   contents: read
