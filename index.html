@@ -183,6 +183,16 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
 .card,.grid,.split,.toolbar{min-width:0;max-width:100%}
 }
 </style>
+<style id="uinib-tablet-header-alignment-v3">
+@media (min-width:721px) and (max-width:900px){
+  .topbar{height:58px;min-height:58px;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0 14px}
+  .topbar .crumb,.topbar .institution-title{display:none!important}
+  .topactions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:7px;width:auto;max-width:100%;margin-left:auto}
+  .topactions>*{flex:0 0 auto;white-space:nowrap}
+  .shell{grid-template-columns:190px minmax(0,1fr)}
+  .content{padding-top:14px}
+}
+</style>
 </head>
 <body>
 <div class="shell">
