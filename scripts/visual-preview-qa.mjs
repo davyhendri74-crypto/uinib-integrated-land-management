@@ -55,6 +55,37 @@ try {
       }
     }
     if (viewport.width === 1366) {
+      // Safe, local-only UI interaction checks. No institutional data writes.
+      const modal = page.locator('#parcelModal');
+      await page.locator('#sidebar [data-page="registry"]').click();
+      await page.locator('#page-registry button[onclick="openParcel()"]').first().click();
+      if (!(await modal.evaluate(el => el.classList.contains('open')))) failures.push('parcel modal did not open');
+      await page.locator('#parcelModal .modalhead button').first().click();
+      if (await modal.evaluate(el => el.classList.contains('open'))) failures.push('parcel modal did not close');
+
+      await page.locator('#sidebar [data-page="overview"]').click();
+      await page.locator('#page-overview button[onclick="runIntegrityCheck()"]').first().click();
+      const integrityText = await page.locator('#integrityBadge').textContent();
+      if (!integrityText || integrityText.includes('Menunggu')) failures.push('integrity check did not update status');
+
+      await page.locator('#sidebar [data-page="bmn"]').click();
+      await page.locator('#page-bmn button[onclick*="updateSyntheticDecision"]').first().click();
+      const decisionStatus = await page.locator('#decisionStatus01').textContent();
+      if (!decisionStatus || decisionStatus.includes('Belum dimulai')) failures.push('local decision simulation did not update');
+      await page.locator('#page-bmn button[onclick="resetSyntheticDecisions()"]').click();
+      if (!(await page.locator('#decisionStatus01').textContent()).includes('Belum dimulai')) failures.push('local decision simulation reset failed');
+
+      await page.locator('#page-bmn button[onclick*="advanceSyntheticWorkflow"]').filter({hasText:'1. Dokumen'}).first().click();
+      if (!(await page.locator('#demoDoc001').textContent()).includes('Selesai')) failures.push('local workflow document step failed');
+      await page.locator('#page-bmn button[onclick="resetSyntheticWorkflow()"]').click();
+      if (!(await page.locator('#demoDoc001').textContent()).includes('Menunggu')) failures.push('local workflow reset failed');
+
+      const downloadPromise = page.waitForEvent('download');
+      await page.locator('#page-overview button[onclick="exportBackup()"]').first().click();
+      const backupDownload = await downloadPromise;
+      if (!backupDownload.suggestedFilename().endsWith('.json')) failures.push('backup export did not produce JSON');
+      report.safeInteractions = { parcelModal: true, integrityCheck: integrityText, localDecisionSimulation: true, localWorkflowSimulation: true, backupExport: backupDownload.suggestedFilename() };
+
       report.tables = await page.locator('table').count();
       report.buttons = await page.locator('button:visible').count();
       report.map = await page.evaluate(() => ({
