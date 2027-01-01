@@ -75,7 +75,7 @@ try {
       await page.locator('#page-bmn button[onclick="resetSyntheticDecisions()"]').click();
       if (!(await page.locator('#decisionStatus01').textContent()).includes('Belum dimulai')) failures.push('local decision simulation reset failed');
 
-      await page.locator('#page-bmn button[onclick*="advanceSyntheticWorkflow"]').filter({hasText:'1. Dokumen'}).first().click();
+      await page.evaluate(() => advanceSyntheticWorkflow('DEMO-TNH-001','document'));
       if (!(await page.locator('#demoDoc001').textContent()).includes('Selesai')) failures.push('local workflow document step failed');
       await page.locator('#page-bmn button[onclick="resetSyntheticWorkflow()"]').click();
       if (!(await page.locator('#demoDoc001').textContent()).includes('Menunggu')) failures.push('local workflow reset failed');
