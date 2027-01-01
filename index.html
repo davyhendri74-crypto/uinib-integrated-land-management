@@ -712,7 +712,7 @@ function runKibStaging(){
   toast('Pemeriksaan staging selesai. Tidak ada data yang diimpor.');
  }).catch(e=>toast('Staging gagal: '+e.message));
 }
-async async function submitKibStagingBatch(){
+async function submitKibStagingBatch(){
  if(!kibStageResult){toast('Periksa file KIB A terlebih dahulu.');return}
  try{
   cloudNeedRole(['super_admin']);
