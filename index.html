@@ -97,6 +97,61 @@
  #page-overview .split>.card:nth-child(2) .cardbody{min-height:0}
 }
 </style>
+
+<style id="uinib-executive-layout-polish-v1">
+/* Executive layout refinement — presentation only; no data or workflow changes. */
+:root{--shadow:0 5px 18px rgba(19,54,59,.055)}
+.shell{grid-template-columns:232px minmax(0,1fr)}
+.sidebar{padding:18px 13px}
+.brand{padding:3px 8px 18px;gap:10px}
+.brand-logo{width:44px;height:44px}
+.navlabel{margin:19px 10px 7px}
+.nav{gap:3px}
+.nav button{padding:9px 11px;min-height:41px;font-size:13px}
+.topbar{height:66px;grid-template-columns:minmax(190px,1fr) minmax(250px,auto) minmax(260px,1fr);padding:0 22px;gap:12px}
+.institution-title strong{font-size:16px}
+.institution-title span{font-size:11px;margin-top:2px}
+.crumb{font-size:11px}
+.topactions{gap:8px}
+.content{padding:22px 26px 48px;max-width:1680px}
+#page-overview>.heading{padding:18px 21px;margin-bottom:14px;align-items:center}
+#page-overview>.heading h1{font-size:clamp(25px,2.5vw,32px);margin:4px 0}
+#page-overview>.heading p{max-width:700px;font-size:13px;line-height:1.55}
+#page-overview>.heading .actions{gap:7px}
+#page-overview>.heading .btn{padding:8px 12px}
+#page-overview>.notice{padding:10px 14px;margin-bottom:14px;font-size:11px}
+#page-overview>.grid.kpis{gap:12px;margin-bottom:14px}
+#page-overview>.grid.kpis>.card.kpi{min-height:126px;padding:15px 16px 13px 18px}
+#page-overview .kpi .value{font-size:28px;margin:5px 0 1px}
+#page-overview .split{gap:13px}
+#page-overview .cardhead{padding:14px 17px}
+#page-overview .cardbody{padding:14px 17px}
+#page-overview #overviewMap{min-height:300px;height:390px}
+#page-overview .split>.card:nth-child(2) .cardbody{min-height:300px}
+@media(max-width:1100px){
+ .shell{grid-template-columns:210px minmax(0,1fr)}
+ .topbar{grid-template-columns:minmax(130px,1fr) minmax(200px,auto) minmax(220px,1fr);padding:0 15px}
+ .content{padding:19px 18px 42px}
+}
+@media(max-width:720px){
+ .topbar{height:58px;padding:0 10px}
+ .content{padding:16px 12px 36px}
+ #page-overview>.heading{padding:15px;display:block}
+ #page-overview>.heading h1{font-size:25px}
+ #page-overview>.heading p{font-size:12px}
+ #page-overview>.heading .actions{margin-top:12px}
+ #page-overview>.grid.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #page-overview>.grid.kpis>.card.kpi{min-height:112px;padding:12px}
+ #page-overview .kpi .value{font-size:24px}
+ #page-overview #overviewMap{height:330px;min-height:260px}
+}
+@media(max-width:390px){
+ #page-overview>.grid.kpis{grid-template-columns:1fr 1fr}
+ #page-overview .kpi .label{font-size:10px}
+ #page-overview .kpi .sub{font-size:9px}
+}
+</style>
+
 </head>
 <body>
 <div class="shell">
