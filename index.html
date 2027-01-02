@@ -223,12 +223,10 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
 <style id="uinib-header-true-center-v3">
 /* Keep the institutional heading centered in the content header, not in a grid track. */
 @media (min-width:901px){
-  .topbar{position:sticky}
   .topbar>.institution-title{
-    position:absolute!important;left:50%!important;top:50%!important;
-    transform:translate(-50%,-50%)!important;
-    width:max-content!important;max-width:calc(100% - 560px)!important;
-    overflow:visible!important;text-align:center!important;z-index:1;
+    position:static!important;left:auto!important;top:auto!important;
+    transform:none!important;width:100%!important;max-width:100%!important;
+    overflow:visible!important;text-align:center!important;justify-self:center!important;
   }
 }
 @media (min-width:721px) and (max-width:900px){
@@ -240,7 +238,7 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
   .topbar .crumb{display:none!important}
   .topbar>.institution-title{
     display:block!important;position:absolute!important;left:50%!important;top:50%!important;
-    transform:translate(-50%,-50%)!important;width:190px!important;max-width:34%!important;
+    transform:translate(-50%,-50%)!important;width:260px!important;max-width:42%!important;
     overflow:visible!important;text-align:center!important;z-index:1;
   }
   .topbar>.institution-title strong{font-size:13px!important;line-height:1.12!important}
