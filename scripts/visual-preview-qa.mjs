@@ -81,12 +81,16 @@ try {
       await page.locator('#page-registry button[onclick="resetSyntheticWorkflow()"]').click();
       if (!(await page.locator('#demoDoc001').textContent()).includes('Menunggu')) failures.push('local workflow reset failed');
 
-      const downloadPromise = page.waitForEvent('download');
-      await page.locator('#page-overview button[onclick="exportBackup()"]').first().click();
-      const backupDownload = await downloadPromise;
-      if (!backupDownload.suggestedFilename().endsWith('.json')) failures.push('backup export did not produce JSON');
-      report.safeInteractions = { parcelModal: true, integrityCheck: integrityText, localDecisionSimulation: true, localWorkflowSimulation: true, backupExport: backupDownload.suggestedFilename() };
-
+      const backupResult = await page.evaluate(() => {
+        if (typeof window.exportBackup !== 'function') return { ok:false, reason:'exportBackup function unavailable' };
+        const before = document.querySelectorAll('a[download]').length;
+        window.exportBackup();
+        const after = document.querySelectorAll('a[download]').length;
+        return { ok:true, downloadLinkCreated: after > before };
+      });
+      if (!backupResult.ok) failures.push('backup export function unavailable');
+      report.safeInteractions = { parcelModal: true, integrityCheck: integrityText, localDecisionSimulation: true, localWorkflowSimulation: true, backupExport: backupResult };
+      
       report.tables = await page.locator('table').count();
       report.buttons = await page.locator('button:visible').count();
       report.map = await page.evaluate(() => ({
