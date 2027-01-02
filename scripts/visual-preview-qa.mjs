@@ -28,13 +28,23 @@ try {
       bodyHeight: document.body.scrollHeight,
       heading: document.querySelector('#page-overview h1')?.textContent?.trim() || null,
       sidebarVisible: getComputedStyle(document.querySelector('#sidebar')).display !== 'none',
-      kpiCount: document.querySelectorAll('#page-overview .kpis .kpi').length
+      kpiCount: document.querySelectorAll('#page-overview .kpis .kpi').length,
+      header: (() => {
+        const bar = document.querySelector('.topbar');
+        const title = document.querySelector('.topbar .institution-title');
+        if (!bar || !title) return { visible:false, centerOffset:null };
+        const b = bar.getBoundingClientRect(), t = title.getBoundingClientRect();
+        return { visible: getComputedStyle(title).display !== 'none' && t.width > 0,
+          centerOffset: Math.round(Math.abs((t.left + t.width / 2) - (b.left + b.width / 2))) };
+      })()
     }));
     await page.screenshot({ path: path.join(out, viewport.name + '.png'), fullPage: true });
     report.viewports.push({ ...viewport, ...metrics, horizontalOverflow: metrics.documentWidth > metrics.viewportWidth + 2 });
     if (!metrics.heading) failures.push(viewport.name + ': Executive Overview heading missing');
     if (metrics.horizontalOverflow) failures.push(viewport.name + ': horizontal overflow');
     if (metrics.kpiCount < 4) failures.push(viewport.name + ': expected four KPI cards');
+    if (viewport.width >= 721 && !metrics.header.visible) failures.push(viewport.name + ': institutional header title is hidden');
+    if (viewport.width >= 721 && metrics.header.centerOffset > 24) failures.push(viewport.name + ': institutional header title is not centered (offset ' + metrics.header.centerOffset + 'px)');
     if (viewport.width <= 720) {
       const menu = page.locator('#mobilemenu');
       if (await menu.count()) {
