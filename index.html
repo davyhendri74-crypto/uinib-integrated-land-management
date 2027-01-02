@@ -193,6 +193,32 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
   .content{padding-top:14px}
 }
 </style>
+
+<style id="uinib-centered-institution-header-v2">
+/* Center institutional identity in the available header column. */
+@media (min-width:721px){
+  .topbar{
+    grid-template-columns:minmax(0,1fr) minmax(260px,auto) minmax(0,1fr)!important;
+  }
+  .topbar>.institution-title{
+    grid-column:2;
+    justify-self:center;
+    width:100%;
+    text-align:center;
+  }
+  .topbar>.topactions{grid-column:3;justify-self:end}
+}
+@media (min-width:721px) and (max-width:900px){
+  .topbar{grid-template-columns:minmax(0,1fr) minmax(220px,auto) minmax(0,1fr)!important;padding-left:14px;padding-right:14px}
+  .topbar>div:first-child{min-width:0}
+  .topbar .crumb{display:none!important}
+  .topbar>.institution-title{max-width:100%;padding:0 8px}
+  .topbar .institution-title strong{font-size:15px}
+  .topbar .institution-title span{font-size:10px}
+  .topbar>.topactions{gap:5px}
+  .topbar>.topactions .pill{font-size:9px;padding:5px 7px}
+}
+</style>
 </head>
 <body>
 <div class="shell">
