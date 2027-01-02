@@ -77,6 +77,7 @@ try {
 
       await page.evaluate(() => advanceSyntheticWorkflow('DEMO-TNH-001','document'));
       if (!(await page.locator('#demoDoc001').textContent()).includes('Selesai')) failures.push('local workflow document step failed');
+      await page.locator('#sidebar [data-page="registry"]').click();
       await page.locator('#page-registry button[onclick="resetSyntheticWorkflow()"]').click();
       if (!(await page.locator('#demoDoc001').textContent()).includes('Menunggu')) failures.push('local workflow reset failed');
 
